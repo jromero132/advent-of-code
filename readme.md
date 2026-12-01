@@ -1,4 +1,4 @@
-# 🎄 Advent of Code Solutions <!-- sum of stars 1: begin -->(⭐ 286)<!-- sum of stars 1: end --> and CLI 🎄
+# 🎄 Advent of Code Solutions <!-- sum of stars 1: begin -->(⭐ 288)<!-- sum of stars 1: end --> and CLI 🎄
 
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/jromero132 "Buy Me a Coffee - jromero132")
 [![Advent of Code](https://img.shields.io/badge/Advent%20of%20Code-ffff66?logo=adventofcode&logoColor=000)](https://adventofcode.com/ "Advent of Code homepage")
@@ -10,7 +10,6 @@
 ---
 
 <!-- Badges of stars: begin -->
-
 [![AoC 2015](https://img.shields.io/badge/2015-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2015)
 [![AoC 2016](https://img.shields.io/badge/2016-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2016)
 [![AoC 2017](https://img.shields.io/badge/2017-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2017)
@@ -22,12 +21,12 @@
 [![AoC 2023](https://img.shields.io/badge/2023-⭐%2044-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2023)
 [![AoC 2024](https://img.shields.io/badge/2024-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2024)
 [![AoC 2025](https://img.shields.io/badge/2025-⭐%2024-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2025)
-
+[![AoC 2026](https://img.shields.io/badge/2026-⭐%202-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2026)  
 <!-- Badges of stars: end -->
 
 ---
 
-This project contains all my solutions <!-- sum of stars 2: begin -->(⭐ 286)<!-- sum of stars 2: end --> for
+This project contains all my solutions <!-- sum of stars 2: begin -->(⭐ 288)<!-- sum of stars 2: end --> for
 [Advent of Code](https://adventofcode.com/) challenges.
 
 > [!TIP]
@@ -76,9 +75,8 @@ From 2015 to 2024, the Advent of Code calendar had `25` challenges with `2` task
 stars ⭐️ per year. Starting from 2025, it will have `12` challenges per year, for a maximum of `24` stars annually.
 
 <!-- Table summary of years: begin -->
-
-|       Year        | Stars |      Advent of Code Link      |
-| :---------------: | :---: | :---------------------------: |
+| Year | Stars | Advent of Code Link |
+| :--: | :---: | :--: |
 | [2015](year/2015) | ⭐️20  | https://adventofcode.com/2015 |
 | [2016](year/2016) | ⭐️20  | https://adventofcode.com/2016 |
 | [2017](year/2017) | ⭐️20  | https://adventofcode.com/2017 |
@@ -90,7 +88,7 @@ stars ⭐️ per year. Starting from 2025, it will have `12` challenges per year
 | [2023](year/2023) | ⭐️44  | https://adventofcode.com/2023 |
 | [2024](year/2024) | ⭐️50  | https://adventofcode.com/2024 |
 | [2025](year/2025) | ⭐️24  | https://adventofcode.com/2025 |
-
+| [2026](year/2026) | ⭐️2  | https://adventofcode.com/2026 |
 <!-- Table summary of years: end -->
 
 ## Features
