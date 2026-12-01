@@ -40,7 +40,20 @@ LANG_EXTENSION = {
     "c++": "cpp",
 }
 
-load_dotenv()
+try:
+    load_dotenv(encoding="utf-8-sig")
+except UnicodeDecodeError as error:
+    try:
+        if error.object.startswith(b"\xff\xfe\x00\x00") or not error.object.startswith(
+            (b"\xff\xfe", b"\xfe\xff")
+        ):
+            raise error
+        load_dotenv(encoding="utf-16")
+    except UnicodeDecodeError:
+        raise SystemExit(
+            "Could not read the .env file. In VS Code, open .env and select "
+            "Save with Encoding > UTF-8 from the encoding menu."
+        ) from None
 
 
 def font_color(txt: str, color: str) -> str:
@@ -817,8 +830,8 @@ def test_cli(subparsers: argparse._SubParsersAction) -> None:
         "-t",
         "--task",
         type=int,
-        required=True,
-        help="The task number to test. This option is required.",
+        default=1,
+        help="The task number to test. Defaults to 1.",
     )
     parser.add_argument(
         "-c",
