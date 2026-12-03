@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
       - id: check-added-large-files
         args:
@@ -17,7 +17,7 @@ repos:
           - --markdown-linebreak-ext=md
 
   - repo: https://github.com/pycqa/isort
-    rev: 5.13.2
+    rev: 10.0.0b3
     hooks:
       - id: isort
         files: ".*"
@@ -26,7 +26,7 @@ repos:
           - --project=telegram-auto-texter
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.11.2
+    rev: v2.4.1
     hooks:
       - id: mypy
         files: ".*"
@@ -42,31 +42,28 @@ repos:
   #     - id: pydocstyle
   #       args:
   #         - --convention=google
-  #       exclude: "docs|tests|year|template.py"
+  #       exclude: 'docs|tests|year|template.py'
 
   - repo: https://github.com/asottile/pyupgrade
-    rev: v3.17.0
+    rev: v3.22.0
     hooks:
       - id: pyupgrade
         args:
-          - --py310-plus
+          - --py314-plus
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.6.8
+    rev: v0.17.6
     hooks:
-      - id: ruff
+      - id: ruff-check
         args:
           - --fix
           - --exit-non-zero-on-fix
           - --show-fixes
-          - --line-length=100
-        exclude: "year"
+        exclude: '^templates/template\.py$|^year/'
       - id: ruff-format
-        args:
-          - --line-length=100
 
   - repo: https://github.com/adrienverge/yamllint.git
-    rev: v1.35.1
+    rev: v1.38.0
     hooks:
       - id: yamllint
         exclude: "tests"
