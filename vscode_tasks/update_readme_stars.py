@@ -1,5 +1,6 @@
-"""
-Module for updating the readme file with Advent of Code stars.
+# Copyright (c) 2024-2026 - Jose A. Romero (jromero132)
+
+"""Module for updating the readme file with Advent of Code stars.
 
 This module contains functions to retrieve the number of stars for each year of the Advent of Code
 and to update a readme file with badges and a summary table reflecting the stars data. It serves as
@@ -15,8 +16,7 @@ README_FILE_PATH = Path("readme.md")
 
 
 def get_stars_data(year_dir: Path) -> list[tuple[str, int]]:
-    """
-    Retrieve the number of stars for each year in the Advent of Code.
+    """Retrieve the number of stars for each year in the Advent of Code.
 
     This function scans the specified directory for subdirectories representing years of the Advent
     of Code and counts the number of directories for each year. Each of these directories represents
@@ -45,8 +45,7 @@ def get_stars_data(year_dir: Path) -> list[tuple[str, int]]:
 
 
 def update_readme_file(path: Path, stars_data: list[tuple[str, int]]) -> None:
-    """
-    Update the readme file with badges for each year and a table of stars.
+    """Update the readme file with badges for each year and a table of stars.
 
     This function generates badge links and a summary table for the Advent of Code stars based on
     the provided stars data, and updates the specified readme file accordingly.
@@ -115,8 +114,7 @@ def update_readme_file(path: Path, stars_data: list[tuple[str, int]]) -> None:
 
 
 def main() -> None:
-    """
-    Update the readme file with Advent of Code stars.
+    """Update the readme file with Advent of Code stars.
 
     This function retrieves the stars data for each year and updates the readme file with the latest
     information, ensuring that the displayed badges and table contains the correct number of stars
