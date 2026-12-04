@@ -1,25 +1,29 @@
-"""
-Main module for the Advent of Code project.
+# Copyright (c) 2024-2026 - Jose A. Romero (jromero132)
+
+"""Main module for the Advent of Code project.
 
 This module provides a command-line interface for managing and testing solutions to Advent of Code
-challenges. It includes functionality for creating tasks, running tests, submit answers and parsing
-command-line arguments to facilitate user interaction with the project.
+challenges. It includes functionality for creating tasks, running tests, submit answers and
+parsing command-line arguments to facilitate user interaction with the project.
 
-The module defines various subcommands, each associated with specific actions, and utilizes argument
-parsing to handle user inputs effectively.
+The module defines various subcommands, each associated with specific actions, and utilizes
+argument parsing to handle user inputs effectively.
 """
 
-from __future__ import annotations
-
 import argparse
-import datetime
+import datetime as dt
 import inspect
 import os
+import re
+import shutil
 import subprocess
 import sys
 from collections import defaultdict
+from contextlib import ExitStack, redirect_stderr, redirect_stdout
 from http import HTTPStatus
 from pathlib import Path
+from tempfile import TemporaryDirectory, TemporaryFile
+from time import perf_counter
 
 import bs4
 import pyperclip
@@ -31,37 +35,50 @@ TASK_PATH = DAY_PATH + "/task{task}"
 TESTS_PATH = f"{TASK_PATH}/tests"
 REQUESTS_TIMEOUT = 5  # 5 seconds
 REPO_URL = "https://github.com/jromero132/advent-of-code"
+BATCH_FULL_VERBOSITY = 2
 
-# TODO: Add more supported languages
 LANG_EXTENSION = {
     "py": "py",
     "python": "py",
     "cpp": "cpp",
     "c++": "cpp",
+    "cpp98": "cpp",
+    "c++98": "cpp",
+    "cpp11": "cpp",
+    "c++11": "cpp",
+    "cpp14": "cpp",
+    "c++14": "cpp",
+    "cpp20": "cpp",
+    "c++20": "cpp",
+    "c": "c",
+    "cs": "cs",
+    "c#": "cs",
+    "csharp": "cs",
+    "go": "go",
 }
 
 try:
     load_dotenv(encoding="utf-8-sig")
+
 except UnicodeDecodeError as error:
     try:
-        if error.object.startswith(b"\xff\xfe\x00\x00") or not error.object.startswith(
-            (b"\xff\xfe", b"\xfe\xff")
-        ):
-            raise error
+        if error.object.startswith(b"\xff\xfe\x00\x00") or not error.object.startswith((b"\xff\xfe", b"\xfe\xff")):
+            raise
         load_dotenv(encoding="utf-16")
+
     except UnicodeDecodeError:
-        raise SystemExit(
+        message = (
             "Could not read the .env file. In VS Code, open .env and select "
             "Save with Encoding > UTF-8 from the encoding menu."
-        ) from None
+        )
+        raise SystemExit(message) from None
 
 
 def font_color(txt: str, color: str) -> str:
-    """
-    Format the given text with the specified color.
+    """Format the given text with the specified color.
 
-    This function takes a string and a color code, returning the text wrapped in the color code for
-    terminal output. The formatting is reset after the text to ensure subsequent text is not
+    This function takes a string and a color code, returning the text wrapped in the color code
+    for terminal output. The formatting is reset after the text to ensure subsequent text is not
     affected.
 
     Args:
@@ -70,14 +87,12 @@ def font_color(txt: str, color: str) -> str:
 
     Returns:
         str: The formatted text with the specified color.
-
     """
     return f"{color}{txt}\033[0m"
 
 
 def font_color_green(txt: str) -> str:
-    """
-    Format the given text in green color.
+    """Format the given text in green color.
 
     This function wraps the provided text in a green color code for terminal output, allowing the
     text to be displayed in green. It utilizes the `font_color` function to apply the formatting.
@@ -87,48 +102,43 @@ def font_color_green(txt: str) -> str:
 
     Returns:
         str: The formatted text in green color.
-
     """
     return font_color(txt, "\033[92m")
 
 
 def font_color_red(txt: str) -> str:
-    """
-    Format the given text in red color.
+    """Format the given text in red color.
 
-    This function wraps the provided text in a red color code for terminal output, allowing the text
-    to be displayed in red. It utilizes the `font_color` function to apply the formatting.
+    This function wraps the provided text in a red color code for terminal output, allowing the
+    text to be displayed in red. It utilizes the `font_color` function to apply the formatting.
 
     Args:
         txt (str): The text to be formatted in red.
 
     Returns:
         str: The formatted text in red color.
-
     """
     return font_color(txt, "\033[91m")
 
 
 def font_color_orange(txt: str) -> str:
-    """
-    Format the given text in orange color.
+    """Format the given text in orange color.
 
-    This function wraps the provided text in an orange color code for terminal output, allowing the
-    text to be displayed in orange. It utilizes the `font_color` function to apply the formatting.
+    This function wraps the provided text in an orange color code for terminal output, allowing
+    the text to be displayed in orange. It utilizes the `font_color` function to apply the
+    formatting.
 
     Args:
         txt (str): The text to be formatted in orange.
 
     Returns:
         str: The formatted text in orange color.
-
     """
     return font_color(txt, "\033[93m")
 
 
 def font_color_blue(txt: str) -> str:
-    """
-    Format the given text in blue color.
+    """Format the given text in blue color.
 
     This function wraps the provided text in a blue color code for terminal output, allowing the
     text to be displayed in blue. It utilizes the `font_color` function to apply the formatting.
@@ -138,21 +148,34 @@ def font_color_blue(txt: str) -> str:
 
     Returns:
         str: The formatted text in blue color.
-
     """
     return font_color(txt, "\033[94m")
 
 
-def get_supported_languages_str() -> str:
+def font_color_status(status: str, text: str | None = None) -> str:
+    """Color a batch status using the same palette as single-task tests.
+
+    Args:
+        status: An OK, FAIL, ERROR or INCOMPLETE result.
+        text: Optional text to color instead of the status alone.
+
+    Returns:
+        The text wrapped in the appropriate terminal color.
     """
-    Generate a user-friendly string listing all supported programming languages.
+    colors = {
+        "OK": font_color_green,
+        "FAIL": font_color_red,
+        "ERROR": font_color_red,
+        "INCOMPLETE": font_color_orange,
+    }
+    return colors[status](status if text is None else text)
+
+
+def get_supported_languages_str() -> str:
+    """Generate a user-friendly string listing all supported programming languages.
 
     The function groups language names/aliases by their file extension and
     formats them as (alias1 | alias2 | ...) for each extension group.
-
-    Example:
-        >>> get_supported_languages_str()
-        'Current supported languages: (py | python) (cpp | c++)'
 
     Returns:
         str: A formatted string showing supported languages grouped by extension,
@@ -162,12 +185,11 @@ def get_supported_languages_str() -> str:
     for lang, group in LANG_EXTENSION.items():
         lang_group[group].append(lang)
 
-    return "Current supported languages: " + " ".join(f"({ ' | '.join(aliases)})" for aliases in lang_group.values())
+    return "Current supported languages: " + " ".join(f"({' | '.join(aliases)})" for aliases in lang_group.values())
 
 
 def get_url(year: int, day: int) -> str:
-    """
-    Construct the URL for a specific Advent of Code challenge.
+    """Construct the URL for a specific Advent of Code challenge.
 
     This function generates a URL based on the provided year and day parameters, allowing users to
     easily access the corresponding challenge page. The URL is formatted to point to the specific
@@ -179,30 +201,25 @@ def get_url(year: int, day: int) -> str:
 
     Returns:
         str: The constructed URL for the specified challenge.
-
     """
     return f"https://adventofcode.com/{year}/day/{day}"
 
 
 def get_response(url: str, data: dict | None = None) -> requests.Response:
-    """
-    Fetch the HTTP response from the specified URL.
+    """Fetch the HTTP response from the specified URL.
 
-    This function sends a GET request to the provided URL using a session cookie for authentication.
-    If the response status code indicates an error, it raises a ValueError with details about the
-    failure.
+    This function sends a GET request to the provided URL using a session cookie for
+    authentication. It reports unsuccessful responses and exits with a failure status.
 
     Args:
         url (str): The URL to send the GET request to.
-        data (dict, optional): The data to send with the POST request. Defaults to an empty
-            dictionary.
+        data (dict, optional): Form data for a POST request. With no data, send a GET request.
 
     Returns:
         requests.Response: The HTTP response object from the request.
 
     Raises:
-        ValueError: If the response status code is not 200 OK.
-
+        SystemExit: If the response status code is not 200 OK.
     """
     response = (
         requests.get(
@@ -223,20 +240,19 @@ def get_response(url: str, data: dict | None = None) -> requests.Response:
         print(
             font_color_red("ERROR:"),
             f"Querying the url {url} resulted in status code {response.status_code} with the",
-            f"following text: {response.text}"
+            f"following text: {response.text}",
         )
-        exit(1)
+        sys.exit(1)
 
     return response
 
 
 def get_html(year: int, day: int) -> str:
-    """
-    Retrieve the HTML content for a specific Advent of Code challenge.
+    """Retrieve the HTML content for a specific Advent of Code challenge.
 
-    This function constructs the URL for the given year and day, then fetches the corresponding HTML
-    content by making an HTTP request. It returns the text of the response, allowing users to access
-    the challenge details.
+    This function constructs the URL for the given year and day, then fetches the corresponding
+    HTML content by making an HTTP request. It returns the text of the response, allowing users
+    to access the challenge details.
 
     Args:
         year (int): The year of the Advent of Code challenge.
@@ -244,14 +260,12 @@ def get_html(year: int, day: int) -> str:
 
     Returns:
         str: The HTML content of the specified challenge page.
-
     """
     return get_response(get_url(year, day)).text
 
 
 def get_input(year: int, day: int) -> str:
-    """
-    Retrieve the input data for a specific Advent of Code challenge.
+    """Retrieve the input data for a specific Advent of Code challenge.
 
     This function constructs the URL for the given year and day, then fetches the input data by
     making an HTTP request to the appropriate endpoint. It returns the text of the response,
@@ -263,14 +277,12 @@ def get_input(year: int, day: int) -> str:
 
     Returns:
         str: The input data for the specified challenge.
-
     """
     return get_response(f"{get_url(year, day)}/input").text
 
 
 def submit_answer(year: int, day: int, task: int, answer: str) -> int:
-    """
-    Submit an answer for a specific task of a given day in a specified year.
+    """Submit an answer for a specific task of a given day in a specified year.
 
     This function sends the provided answer to the Advent of Code server for the specified  year,
     day, and task level, and checks if the response indicates that the answer is correct.
@@ -284,7 +296,6 @@ def submit_answer(year: int, day: int, task: int, answer: str) -> int:
     Returns:
         int: 0 if the answer is wrong, 1 if the answer if correct and -1 if the problem was already
             solved.
-
     """
     response = get_response(
         f"{get_url(year, day)}/answer",
@@ -302,9 +313,119 @@ def submit_answer(year: int, day: int, task: int, answer: str) -> int:
 
 
 # Simplification of https://github.com/dlon/html2markdown/blob/master/html2markdown.py
-def convert_html_to_markdown(tag: bs4.element.Tag) -> str:
+def _markdown_delimiters(tag: bs4.element.Tag) -> tuple[str, str]:
+    """Choose Markdown delimiters for an inline or heading tag.
+
+    Args:
+        tag: The HTML tag whose children have already been converted.
+
+    Returns:
+        The text to insert before and after the tag's contents.
+
+    Raises:
+        ValueError: If the tag has no supported Markdown representation.
     """
-    Convert an HTML tag and its children into Markdown format.
+    match tag.name:
+        case "h2":
+            delimiters = "# ", "\n"
+
+        case "p" | "br":
+            delimiters = "\n", ""
+
+        case "em":
+            delimiters = "**", "**"
+
+        case "s":
+            delimiters = "~~", "~~"
+
+        case "li":
+            delimiters = "    - ", ""
+
+        case "code":
+            delimiters = ("```\n", "```") if "\n" in tag.text else ("`", "`")
+
+        case _:
+            error_msg = (
+                font_color_red("ERROR:")
+                + f" Missing condition for tag: {tag}. "
+                + font_color_blue("Please report this in the repo: ")
+                + font_color_orange(REPO_URL)
+            )
+            raise ValueError(error_msg)
+    return delimiters
+
+
+def _convert_html_span(tag: bs4.element.Tag, footnotes: list[str]) -> None:
+    """Convert an annotated or quiet span, collecting footnotes in traversal order.
+
+    Args:
+        tag: The span whose children have already been converted.
+        footnotes: The footnotes accumulated during the conversion.
+
+    Raises:
+        ValueError: If the span has neither a title nor the quiet class.
+    """
+    if tag.has_attr("title"):
+        footnotes.append(f"[^{len(footnotes) + 1}]: [{tag.text}] {tag['title']}")
+        tag.insert_after(f"[^{len(footnotes)}]")
+
+    elif tag.has_attr("class") and "quiet" in tag["class"]:
+        tag.insert_before("*")
+        tag.insert_after("*")
+
+    else:
+        error_msg = (
+            font_color_red("ERROR:")
+            + f" Missing condition for tag: {tag}. "
+            + font_color_blue("Please report this in the repo: ")
+            + font_color_orange(REPO_URL)
+        )
+        raise ValueError(error_msg)
+    tag.unwrap()
+
+
+def _html_tags_to_markdown(tag: bs4.element.Tag, footnotes: list[str]) -> None:
+    """Convert a tag's children before replacing the tag's own formatting.
+
+    Args:
+        tag: The HTML tag to modify in place.
+        footnotes: The footnotes accumulated during the conversion.
+
+    Raises:
+        ValueError: If an unsupported tag or span is encountered.
+    """
+    for child in tag.find_all(recursive=False):
+        _html_tags_to_markdown(child, footnotes)
+
+    match tag.name:
+        case "a":
+            tag.insert_before("[")
+            tag.insert_after(f"]({tag['href']})")
+            tag.unwrap()
+
+        case "span":
+            _convert_html_span(tag, footnotes)
+
+        case "ul":
+            tag.contents = tag.contents[1:-1]
+            tag.unwrap()
+
+        case "pre":
+            tag.unwrap()
+
+        case "article":
+            pass
+
+        case _:
+            prefix, suffix = _markdown_delimiters(tag)
+            tag.insert_before(prefix)
+            if suffix:
+                tag.insert_after(suffix)
+            tag.unwrap()
+
+
+def convert_html_to_markdown(tag: bs4.element.Tag) -> str:
+    """Convert an HTML tag and its children into Markdown format.
 
     This function processes an HTML structure, transforming specific HTML elements into their
     corresponding Markdown representations while handling footnotes. It returns the converted
@@ -318,124 +439,21 @@ def convert_html_to_markdown(tag: bs4.element.Tag) -> str:
 
     Raises:
         ValueError: If an unsupported HTML tag is encountered during conversion.
-
     """
-    root_tag = tag
     footnotes: list[str] = []
-
-    def html_tags_to_markdown(tag: bs4.element.Tag) -> None:
-        """
-        Convert HTML tags to Markdown format recursively.
-
-        This function processes an HTML tag and its children, transforming specific HTML elements
-        into their Markdown equivalents. It modifies the tag in place, allowing for a structured
-        representation of the content in Markdown format.
-
-        Args:
-            tag (bs4.element.Tag): The HTML tag to be converted to Markdown.
-
-        Raises:
-            ValueError: If an unsupported HTML tag is encountered.
-
-        """
-        for child in tag.find_all(recursive=False):
-            html_tags_to_markdown(child)
-
-        match tag.name:
-            case "h2":
-                tag.insert_before("# ")
-                tag.insert_after("\n")
-                tag.unwrap()
-
-            case "p" | "br":
-                tag.insert_before("\n")
-                tag.unwrap()
-
-            case "em":
-                style = "**"
-                tag.insert_before(style)
-                tag.insert_after(style)
-                tag.unwrap()
-
-            case "s":
-                tag.insert_before("~~")
-                tag.insert_after("~~")
-                tag.unwrap()
-
-            case "a":
-                tag.insert_before("[")
-                tag.insert_after(f"]({tag['href']})")
-                tag.unwrap()
-
-            case "span":
-                if tag.has_attr("title"):
-                    nonlocal footnotes
-                    footnotes.append(f"[^{len(footnotes) + 1}]: [{tag.text}] {tag['title']}")
-                    tag.insert_after(f"[^{len(footnotes)}]")
-
-                elif tag.has_attr("class") and "quiet" in tag["class"]:
-                    tag.insert_before("*")
-                    tag.insert_after("*")
-
-                else:
-                    error_msg = (
-                        font_color_red("ERROR:")
-                        + f" Missing condition for tag: {tag}. "
-                        + font_color_blue("Please report this in the repo: ")
-                        + font_color_orange(REPO_URL)
-                    )
-                    raise ValueError(error_msg)
-
-                tag.unwrap()
-
-            case "ul":
-                tag.contents = tag.contents[1:-1]
-                tag.unwrap()
-
-            case "li":
-                tag.insert_before("    - ")
-                tag.unwrap()
-
-            case "code":
-                if "\n" in tag.text:
-                    tag.insert_before("```\n")
-                    tag.insert_after("```")
-
-                else:
-                    tag.insert_before("`")
-                    tag.insert_after("`")
-
-                tag.unwrap()
-
-            case "pre":
-                tag.unwrap()
-
-            case "article":
-                pass
-
-            case _:
-                error_msg = (
-                    font_color_red("ERROR:")
-                    + f" Missing condition for tag: {tag}. "
-                    + font_color_blue("Please report this in the repo: ")
-                    + font_color_orange(REPO_URL)
-                )
-                raise ValueError(error_msg)
-
-    html_tags_to_markdown(root_tag)
-    content = root_tag.text
+    _html_tags_to_markdown(tag, footnotes)
+    content = tag.text
     if footnotes:
         content += "\n" + "\n\n".join(footnotes) + "\n"
     return content
 
 
 def get_markdown(year: int, day: int) -> list[str]:
-    """
-    Retrieve and converts the articles of a specific Advent of Code challenge to Markdown.
+    """Retrieve and converts the articles of a specific Advent of Code challenge to Markdown.
 
     This function fetches the HTML content for the given year and day, parses it to extract the
-    articles, and converts each article into Markdown format. It returns a list of Markdown strings
-    representing the articles.
+    articles, and converts each article into Markdown format. It returns a list of Markdown
+    strings representing the articles.
 
     Args:
         year (int): The year of the Advent of Code challenge.
@@ -443,36 +461,29 @@ def get_markdown(year: int, day: int) -> list[str]:
 
     Returns:
         list[str]: A list of Markdown representations of the articles.
-
     """
     soup = bs4.BeautifulSoup(get_html(year, day), features="html.parser")
     if soup.body is None or soup.body.main is None:
         return []
 
-    articles = soup.body.main.findAll("article", recursive=False)
-    if articles is None:
-        articles = []
-
+    articles = soup.body.main.find_all("article", recursive=False)
     return [convert_html_to_markdown(article) for article in articles]
 
 
 def create(args: argparse.Namespace) -> None:
-    """
-    Create task directories and files for a specific Advent of Code challenge.
+    """Create task directories and files for a specific Advent of Code challenge.
 
-    This function generates directories and files for each task of the specified challenge year and
-    day. It reads a template file if provided, replaces placeholders with the year and day, and
-    writes the Markdown descriptions and input data into the appropriate files.
+    Use the requested template or the bundled language template, replace challenge placeholders,
+    and write descriptions and input data into the appropriate year, day and task directories.
 
     Args:
-        args (argparse.Namespace): The command-line arguments containing the year, day, and optional
-            template file path.
+        args (argparse.Namespace): The command-line arguments containing the year, day, and
+            optional template file path.
 
     Raises:
         FileNotFoundError: If the specified template file does not exist.
-
+        SystemExit: If the language is unsupported or no puzzle articles are available.
     """
-
     if args.lang not in LANG_EXTENSION:
         print(
             font_color_red("ERROR:"),
@@ -480,18 +491,20 @@ def create(args: argparse.Namespace) -> None:
             get_supported_languages_str(),
         )
         print("For more information please run with the", font_color_blue("--help"), "flag.")
-        exit(1)
+        sys.exit(1)
 
     if not args.template:
         args.template = f"templates/template.{LANG_EXTENSION[args.lang]}"
 
-    template_content = ""
-    if (template := Path(args.template)).exists():
-        with template.open(encoding="utf-8") as f:
-            template_content = f.read().replace("`year`", str(args.year))
-            template_content = template_content.replace("`day`", str(args.day))
+    with Path(args.template).open(encoding="utf-8") as f:
+        template_content = f.read().replace("`copyright_year`", str(dt.datetime.now(tz=dt.UTC).year))
+        template_content = template_content.replace("`year`", str(args.year))
+        template_content = template_content.replace("`day`", str(args.day))
 
     mds = get_markdown(args.year, args.day)
+    if not mds:
+        print(font_color_red("ERROR:"), "No puzzle articles found. Check the year, day and AOC_COOKIE.")
+        sys.exit(1)
 
     for i, md in enumerate(mds, start=1):
         task_dir = Path(TASK_PATH.format(year=args.year, day=args.day, task=i))
@@ -521,17 +534,15 @@ def create(args: argparse.Namespace) -> None:
 
 
 def create_cli(subparsers: argparse._SubParsersAction) -> None:
-    """
-    Set up the command-line interface for the 'create' command.
+    """Set up the command-line interface for the 'create' command.
 
     This function configures the argument parser for the 'create' command, allowing users to
     specify the year, day, and an optional template file when deploying the project. It ensures
     that the necessary arguments are available for the command's execution.
 
     Args:
-        subparsers (argparse._SubParsersAction): The subparsers action object to which the 'create'
-            command parser will be added.
-
+        subparsers (argparse._SubParsersAction): The subparsers action object to which the
+            'create' command parser will be added.
     """
     parser: argparse.ArgumentParser = subparsers.add_parser(
         "create",
@@ -543,13 +554,13 @@ def create_cli(subparsers: argparse._SubParsersAction) -> None:
         "--language",
         type=str,
         default="py",
-        help="The language of the solution you want to test. Defaults to python. " + get_supported_languages_str(),
+        help="The language of the solution you want to create. Defaults to python. " + get_supported_languages_str(),
     )
     parser.add_argument(
         "-y",
         "--year",
         type=int,
-        default=datetime.datetime.now(tz=datetime.timezone.utc).year,
+        default=dt.datetime.now(tz=dt.UTC).year,
         help="The year of the Advent of Code challenge (e.g., 2024). Defaults to the current year.",
     )
     parser.add_argument(
@@ -565,14 +576,13 @@ def create_cli(subparsers: argparse._SubParsersAction) -> None:
         default=None,
         help=(
             "Specify an optional template file to use as the starting solution to the challenge. "
-            "If not provided, an empty template will be used."
+            "If not provided, the bundled template for the selected language will be used."
         ),
     )
 
 
 def maketests(args: argparse.Namespace) -> None:
-    """
-    Create input and output test files for a specific task.
+    """Create input and output test files for a specific task.
 
     This function generates a directory for test files based on the specified year, day, and task,
     and creates input and output files for a given number of tests. It ensures that the necessary
@@ -581,7 +591,6 @@ def maketests(args: argparse.Namespace) -> None:
     Args:
         args (argparse.Namespace): The command-line arguments containing the year, day, task, and
             number of tests to create.
-
     """
     tests_dir = Path(TESTS_PATH.format(year=args.year, day=args.day, task=args.task))
     tests_dir.mkdir(exist_ok=True, parents=True)
@@ -595,8 +604,7 @@ def maketests(args: argparse.Namespace) -> None:
 
 
 def maketests_cli(subparsers: argparse._SubParsersAction) -> None:
-    """
-    Set up the command-line interface for the 'maketests' command.
+    """Set up the command-line interface for the 'maketests' command.
 
     This function configures the argument parser for the 'maketests' command, allowing users to
     specify the year, day, task, and number of test files to create. It ensures that the necessary
@@ -605,7 +613,6 @@ def maketests_cli(subparsers: argparse._SubParsersAction) -> None:
     Args:
         subparsers (argparse._SubParsersAction): The subparsers action object to which the
             'maketests' command parser will be added.
-
     """
     parser: argparse.ArgumentParser = subparsers.add_parser(
         "maketests",
@@ -615,7 +622,7 @@ def maketests_cli(subparsers: argparse._SubParsersAction) -> None:
         "-y",
         "--year",
         type=int,
-        default=datetime.datetime.now(tz=datetime.timezone.utc).year,
+        default=dt.datetime.now(tz=dt.UTC).year,
         help="The year of the Advent of Code challenge (e.g., 2024). Defaults to the current year.",
     )
     parser.add_argument(
@@ -641,9 +648,321 @@ def maketests_cli(subparsers: argparse._SubParsersAction) -> None:
     )
 
 
-def test(args: argparse.Namespace) -> None:
+class BatchProgress:
+    """Display transient batch progress without adding cursor controls to redirected output."""
+
+    def __init__(self, verbosity: int) -> None:
+        """Initialize progress on the original output stream.
+
+        Args:
+            verbosity: The batch output level.
+        """
+        self.stream = sys.stdout
+        self.verbosity = verbosity
+        self.enabled = self.stream.isatty() and os.environ.get("TERM") != "dumb"
+        self.line_count = 0
+        self.heading = ""
+        self.detail = "Preparing input tests..."
+        self.test_index = 0
+        self.test_total = 0
+
+    def begin(self, label: str, index: int, total: int) -> None:
+        """Show which solution is running.
+
+        Args:
+            label: The year, day, task and language.
+            index: The current solution number.
+            total: The number of selected solutions.
+        """
+        self.heading = f"Running {label} ({index}/{total})"
+        if self.verbosity:
+            print(font_color_blue(self.heading), file=self.stream, flush=True)
+        self.refresh()
+
+    def start_tests(self, total: int) -> None:
+        """Set the number of input cases, including the personal input when available.
+
+        Args:
+            total: The number of planned input checks.
+        """
+        self.test_total = total
+        self.detail = f"Preparing input tests (0/{total})"
+        self.refresh()
+
+    def start_test(self, path: Path) -> None:
+        """Advance progress to the next input file.
+
+        Args:
+            path: The input being checked.
+        """
+        self.test_index += 1
+        self.detail = f"Running test {self.test_index}/{self.test_total}: {path.name}"
+        self.refresh()
+
+    def stage(self, message: str) -> None:
+        """Show whether the current case is compiling or executing.
+
+        Args:
+            message: The current execution phase.
+        """
+        if self.verbosity >= BATCH_FULL_VERBOSITY:
+            print(font_color_blue(f"  {message}"), file=self.stream, flush=True)
+
+        else:
+            self.refresh(f"{self.detail} - {message}")
+
+    def refresh(self, detail: str | None = None) -> None:
+        """Replace transient rows, or emit live details in full-verbosity mode.
+
+        Args:
+            detail: An optional phase-specific detail line.
+        """
+        text = self.detail if detail is None else detail
+        if self.verbosity >= BATCH_FULL_VERBOSITY:
+            print(font_color_blue(text), file=self.stream, flush=True)
+
+        elif self.enabled:
+            self.clear()
+            lines = [self.heading, text] if self.verbosity == 0 else [text]
+            width = max(shutil.get_terminal_size().columns - 1, 1)
+            for line in lines:
+                self.stream.write(f"\r\x1b[2K{font_color_blue(line[:width])}\n")
+
+            self.line_count = len(lines)
+            self.stream.flush()
+
+    def clear(self) -> None:
+        """Erase the transient rows and leave the cursor ready for permanent output."""
+        if self.line_count:
+            self.stream.write(f"\x1b[{self.line_count}A")
+            for _ in range(self.line_count):
+                self.stream.write("\r\x1b[2K\x1b[1B")
+
+            self.stream.write(f"\x1b[{self.line_count}A\r")
+            self.stream.flush()
+            self.line_count = 0
+
+
+def report_execution_stage(progress: BatchProgress | None, message: str) -> None:
+    """Update live execution progress and flush output before starting a subprocess.
+
+    Args:
+        progress: Optional batch progress.
+        message: The current compilation or execution phase.
     """
-    Run tests for a specific Advent of Code task and compares outputs.
+    if progress is not None:
+        progress.stage(message)
+    sys.stdout.flush()
+    sys.stderr.flush()
+
+
+def get_code_output(sol_file: Path, inp: Path, lang: str, progress: BatchProgress | None = None) -> bytes:
+    """Build and execute a solution, returning only its standard output.
+
+    Args:
+        sol_file: The source file to execute.
+        inp: The file to use as standard input.
+        lang: A supported language alias, including an optional C++ standard.
+        progress: Optional live batch progress.
+
+    Returns:
+        The solution output with trailing whitespace removed.
+
+    Raises:
+        FileNotFoundError: If a source file, input file, or toolchain is missing.
+        subprocess.CalledProcessError: If compilation or execution fails.
+        ValueError: If the language is unsupported.
+    """
+    sol_file = sol_file.resolve()
+    extension = LANG_EXTENSION.get(lang)
+    if extension is None:
+        message = f"Unsupported language: {lang}"
+        raise ValueError(message)
+
+    if extension == "py":
+        report_execution_stage(progress, f"Running {sol_file.name} with Python")
+        with inp.open("rb") as in_file:
+            return subprocess.check_output(  # noqa: S603 - Run the user-selected local solution.
+                [sys.executable, "-B", str(sol_file)],
+                stdin=in_file,
+                stderr=sys.stderr,
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+            ).rstrip()
+
+    tool = {"c": "gcc", "cpp": "g++", "go": "go", "cs": "dotnet"}[extension]
+    compiler = shutil.which(tool)
+    if compiler is None:
+        message = f"Cannot run {lang}: install {tool} and make sure it is on PATH."
+        if extension == "cs":
+            message += " C# file-based apps require .NET SDK 10 or newer."
+        raise FileNotFoundError(message)
+
+    with TemporaryDirectory(prefix="aoc-") as build_dir:
+        executable = Path(build_dir) / ("solution.exe" if os.name == "nt" else "solution")
+        command = [str(executable)]
+        build_env = None
+        if extension == "cpp":
+            standard = lang.removeprefix("cpp").removeprefix("c++")
+            flags = [f"-std=c++{standard}"] if standard else []
+            if sys.platform == "win32":
+                flags.append("-Wl,--stack,268435456")
+
+            elif sys.platform.startswith("linux"):
+                flags.append("-Wl,-z,stack-size=268435456")
+
+            build_command = [compiler, *flags, "-O2", str(sol_file), "-o", str(executable)]
+
+        elif extension == "c":
+            build_command = [compiler, "-std=c17", "-O2", str(sol_file), "-o", str(executable), "-lm"]
+
+        elif extension == "go":
+            build_command = [compiler, "build", "-o", str(executable), str(sol_file)]
+
+        else:
+            build_env = {**os.environ, "DOTNET_NOLOGO": "true"}
+            build_command = [
+                compiler,
+                "build",
+                str(sol_file),
+                "--configuration",
+                "Release",
+                "--output",
+                build_dir,
+                "--nologo",
+                "--verbosity",
+                "quiet",
+                "-p:AssemblyName=aoc_solution",
+                f"-p:BaseIntermediateOutputPath={Path(build_dir) / 'obj'}{os.sep}",
+            ]
+            command = [compiler, str(Path(build_dir) / "aoc_solution.dll")]
+
+        report_execution_stage(progress, f"Compiling {sol_file.name} with {tool}")
+        subprocess.run(  # noqa: S603 - Use the local toolchain with an explicit argument list.
+            build_command, check=True, stdout=sys.stderr, stderr=sys.stderr, env=build_env
+        )
+        report_execution_stage(progress, f"Running {sol_file.name} [{lang}]")
+        with inp.open("rb") as in_file:
+            return subprocess.check_output(  # noqa: S603 - Run the user-selected local solution.
+                command, stdin=in_file, stderr=sys.stderr, env=build_env
+            ).rstrip()
+
+
+def _is_correct_solution(
+    args: argparse.Namespace, sol_file: Path, input_file: Path, output_file: Path, failure_files: list[Path]
+) -> bool:
+    """Run one input case and report whether it matches the expected output.
+
+    Args:
+        args: The selected language and optional live progress display.
+        sol_file: The source file to execute.
+        input_file: The input case to run.
+        output_file: The expected output file.
+        failure_files: Paths to extend when execution or comparison fails.
+
+    Returns:
+        Whether the normalized output matches the stored expectation.
+
+    Raises:
+        OSError: If a file or toolchain cannot be accessed.
+        subprocess.CalledProcessError: If compilation or execution fails.
+    """
+    progress: BatchProgress | None = getattr(args, "progress", None)
+    if progress is not None:
+        progress.start_test(input_file)
+
+    live_prefix = progress is None or progress.verbosity < BATCH_FULL_VERBOSITY
+    if live_prefix:
+        print(f"  - {input_file.name:<8}", end=" ", flush=True)
+
+    try:
+        ans = get_code_output(sol_file, input_file, args.lang, progress)
+        with output_file.open("rb") as out_file:
+            sol = out_file.read().strip()
+
+    except OSError, subprocess.CalledProcessError:
+        failure_files.extend((input_file, output_file))
+        raise
+
+    if not live_prefix:
+        print(f"  - {input_file.name:<8}", end=" ", flush=True)
+
+    if ans.replace(b"\r\n", b"\n") == sol.replace(b"\r\n", b"\n"):
+        print(font_color_green("OK"))
+        return True
+
+    failure_files.extend((input_file, output_file))
+    print(
+        font_color_red("FAIL")
+        + " ["
+        + font_color_orange(f"found={ans.decode('utf-8', errors='replace')}")
+        + " ; "
+        + font_color_blue(f"expected={sol.decode('utf-8', errors='replace')}")
+        + "]",
+    )
+    return False
+
+
+def _run_sample_tests(
+    args: argparse.Namespace, sol_file: Path, sample_inputs: list[Path], failure_files: list[Path]
+) -> int:
+    """Run sample cases, stopping at the first failure unless requested otherwise.
+
+    Args:
+        args: The language, progress and continue-on-failure options.
+        sol_file: The source file to execute.
+        sample_inputs: The ordered sample input paths.
+        failure_files: Paths to extend when a case fails.
+
+    Returns:
+        The number of failed sample comparisons.
+    """
+    failed_testcases = 0
+    for inp in sample_inputs:
+        if not _is_correct_solution(args, sol_file, inp, inp.with_suffix(".out"), failure_files):
+            failed_testcases += 1
+            if not args.continue_on_failure:
+                break
+    return failed_testcases
+
+
+def _generate_answer(args: argparse.Namespace, sol_file: Path, day_dir: Path) -> None:
+    """Save and copy the personal answer, optionally submitting it.
+
+    Args:
+        args: The selected challenge, language, progress and submission options.
+        sol_file: The source file to execute.
+        day_dir: The directory containing the personal input and answer files.
+
+    Raises:
+        SystemExit: If Advent of Code rejects the submitted answer.
+    """
+    progress: BatchProgress | None = getattr(args, "progress", None)
+    if progress is not None:
+        progress.start_test(day_dir / "task.in")
+
+    ans_decoded = get_code_output(sol_file, day_dir / "task.in", args.lang, progress).decode("utf-8")
+    with Path(day_dir / f"task{args.task}.out").open("w", encoding="utf-8") as f:
+        f.write(ans_decoded)
+        f.write("\n")
+
+    print("Answer:", ("\n" if "\n" in ans_decoded else " "), font_color_blue(ans_decoded), sep="")
+    pyperclip.copy(ans_decoded)
+
+    if args.submit:
+        match submit_answer(args.year, args.day, args.task, ans_decoded):
+            case 1:
+                print(font_color_green("Task solved!"))
+
+            case 0:
+                print(font_color_red("Wrong answer!"))
+                sys.exit(1)
+
+            case -1:
+                print(font_color_orange("This task was already solved!"))
+
+
+def test(args: argparse.Namespace) -> str:
+    """Run tests for a specific Advent of Code task and compare outputs.
 
     This function executes a series of input tests against a solution file, comparing the actual
     output to the expected output. It reports the results of each test, indicating whether they
@@ -653,69 +972,15 @@ def test(args: argparse.Namespace) -> None:
         args (argparse.Namespace): The command-line arguments containing the year, day, task, and
             options for continuing on failure or solving the task.
 
+    Returns:
+        OK if all checks pass, or INCOMPLETE if samples or a stored answer are missing.
+
     Raises:
         FileNotFoundError: If the input or output test files do not exist.
         subprocess.CalledProcessError: If the solution script fails to execute.
-
     """
-
-    def get_code_output(sol_file: Path, inp: Path, lang: str) -> bytes:
-        """
-        Execute a Python solution file with input from a specified file.
-
-        This function runs a Python script located at `sol_file`, using the contents of `inp` as its
-        standard input. It captures and returns the output of the script as bytes, allowing for
-        further processing or analysis.
-
-        Args:
-            sol_file (Path): The path to the Python solution file to be executed.
-            inp (Path): The path to the input file that provides standard input to the solution.
-
-        Returns:
-            bytes: The output produced by the executed script.
-
-        """
-        if lang in {"py", "python"}:
-            with inp.open(encoding="utf-8") as in_file:
-                return subprocess.check_output(["python", str(sol_file)], stdin=in_file).rstrip()
-
-        if lang in {"cpp", "c++"}:
-            executable = sol_file.with_suffix(".exe")
-            subprocess.call(
-                ["g++", "-Wl,-z,stack-size=268435456", "-O2", str(sol_file), "-o", str(executable)],
-            )
-            with inp.open(encoding="utf-8") as in_file:
-                process = subprocess.check_output(
-                    [str(executable), str(sol_file)],
-                    stdin=in_file,
-                ).rstrip()
-            executable.unlink()
-            return process
-
-        # TODO: Add more supported languages
-
-        return b""
-
-    def is_correct_solution(sol_file: Path, input_file: Path, output_file: Path) -> bool:
-        print(f"  - {input_file.name:<8}", end=" ")
-        ans = get_code_output(sol_file, input_file, args.lang)
-        with output_file.open("rb") as out_file:
-            sol = out_file.read().strip()
-
-        if ans == sol:
-            print(font_color_green("OK"))
-            return True
-
-        print(
-            font_color_red("FAIL")
-            + " ["
-            + font_color_orange(f"found={ans.decode('utf-8')}")
-            + " ; "
-            + font_color_blue(f"expected={sol.decode('utf8')}")
-            + "]",
-        )
-        return False
-
+    failure_files: list[Path] = getattr(args, "failure_files", [])
+    progress: BatchProgress | None = getattr(args, "progress", None)
 
     if args.lang not in LANG_EXTENSION:
         print(
@@ -724,53 +989,40 @@ def test(args: argparse.Namespace) -> None:
             get_supported_languages_str(),
         )
         print("For more information please run with the", font_color_blue("--help"), "flag.")
-        exit(1)
+        sys.exit(1)
 
     day_dir = Path(DAY_PATH.format(year=args.year, day=args.day)).absolute()
     task_dir = Path(TASK_PATH.format(year=args.year, day=args.day, task=args.task)).absolute()
     tests_dir = Path(TESTS_PATH.format(year=args.year, day=args.day, task=args.task)).absolute()
 
     sol_file = task_dir / f"main.{LANG_EXTENSION[args.lang]}"
+    sample_inputs = sorted(f for f in tests_dir.iterdir() if f.suffix == ".in") if tests_dir.exists() else []
+    answer_file = day_dir / f"task{args.task}.out"
+    has_stored_answer = answer_file.is_file() and bool(answer_file.read_bytes().strip())
+    if progress is not None:
+        progress.start_tests(len(sample_inputs) + int(args.answer or args.submit or has_stored_answer))
 
-    failed_testcases = 0
-    no_tests = True
-    print(f"Start testing AOC y{args.year}/d{args.day}/t{args.task}...")
-    if tests_dir.exists():
-        for inp in sorted(f for f in tests_dir.iterdir() if f.suffix == ".in"):
-            no_tests = False
-            if not is_correct_solution(sol_file, inp, inp.with_suffix(".out")):
-                failed_testcases += 1
-                if not args.continue_on_failure:
-                    break
+    no_tests = not sample_inputs
+    result = "OK"
+    print(f"Start testing AOC y{args.year}/d{args.day}/t{args.task}...", flush=True)
+    failed_testcases = _run_sample_tests(args, sol_file, sample_inputs, failure_files)
 
     if failed_testcases == 0:
         if no_tests:
             print(font_color_orange("No test files found!"))
+            failure_files.append(tests_dir)
+            result = "INCOMPLETE"
 
         if args.answer or args.submit:
-            ans_decoded = get_code_output(sol_file, day_dir / "task.in", args.lang).decode("utf-8")
-            with Path(day_dir / f"task{args.task}.out").open("w", encoding="utf-8") as f:
-                f.write(ans_decoded)
-                f.write("\n")
+            _generate_answer(args, sol_file, day_dir)
 
-            print("Answer:", ('\n' if '\n' in ans_decoded else ' '), font_color_blue(ans_decoded), sep="")
-            pyperclip.copy(ans_decoded)
-
-            if args.submit:
-                match submit_answer(args.year, args.day, args.task, ans_decoded):
-                    case 1:
-                        print(font_color_green("Task solved!"))
-
-                    case 0:
-                        print(font_color_red("Wrong answer!"))
-
-                    case -1:
-                        print(font_color_orange("This task was already solved!"))
-
-        elif (day_dir / f"task{args.task}.out").exists() and (day_dir / f"task{args.task}.out").stat().st_size != 0:
-            is_correct_solution(sol_file, day_dir / "task.in", day_dir / f"task{args.task}.out")
+        elif has_stored_answer:
+            if not _is_correct_solution(args, sol_file, day_dir / "task.in", answer_file, failure_files):
+                sys.exit(1)
 
         else:
+            result = "INCOMPLETE"
+            failure_files.append(day_dir / f"task{args.task}.out")
             print(
                 font_color_orange(
                     f"No answer file found for task {args.task}. Skipping solution check.\n"
@@ -786,19 +1038,173 @@ def test(args: argparse.Namespace) -> None:
         )
         sys.exit(1)
 
+    return result
+
+
+def find_solutions(args: argparse.Namespace) -> list[argparse.Namespace]:
+    """Find existing solution files matching the batch command's filters.
+
+    Args:
+        args: Optional year, day, task and language filters from the batch command.
+
+    Returns:
+        Single-task test configurations, with answer generation and submission disabled.
+    """
+    solutions = []
+    filters = (args.year, args.day, args.task, LANG_EXTENSION.get(args.lang))
+    for source in sorted(Path("year").rglob("main.*")):
+        match = re.fullmatch(
+            r"(\d{4})/day(\d{2})/task([12])/main\.(\w+)",
+            source.relative_to("year").as_posix(),
+        )
+        if not source.is_file() or match is None:
+            continue
+
+        year, day, task, extension = match.groups()
+        if extension not in LANG_EXTENSION.values():
+            continue
+
+        values = (int(year), int(day), int(task), extension)
+        if any(expected is not None and expected != actual for expected, actual in zip(filters, values, strict=True)):
+            continue
+
+        solutions.append(
+            argparse.Namespace(
+                year=int(year),
+                day=int(day),
+                task=int(task),
+                lang=extension if args.lang == "all" else args.lang,
+                continue_on_failure=True,
+                answer=False,
+                submit=False,
+            )
+        )
+    return solutions
+
+
+def run_batch_solution(solution: argparse.Namespace, verbosity: int, index: int = 1, total: int = 1) -> str:
+    """Run a solution with verbosity-controlled output and visible failure paths.
+
+    Args:
+        solution: A single-task configuration with answer generation and submission disabled.
+        verbosity: Zero for failures only, one for result lines, or two for full details.
+        index: The current solution's position in the batch.
+        total: The total number of selected solutions.
+
+    Returns:
+        The solution's OK, FAIL, ERROR or INCOMPLETE status.
+    """
+    failure_files: list[Path] = []
+    solution.failure_files = failure_files
+    progress = BatchProgress(verbosity)
+    solution.progress = progress
+    label = f"y{solution.year}/d{solution.day}/t{solution.task} [{solution.lang}]"
+    progress.begin(label, index, total)
+    error_message = None
+    with TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as log:
+        with ExitStack() as output:
+            if verbosity < BATCH_FULL_VERBOSITY:
+                output.enter_context(redirect_stdout(log))
+                output.enter_context(redirect_stderr(log))
+
+            try:
+                status = test(solution)
+
+            except SystemExit:
+                status = "FAIL"
+
+            except (OSError, subprocess.CalledProcessError) as error:
+                error_message = str(error)
+                print(font_color_red("ERROR:"), error_message)
+                status = "ERROR"
+
+            finally:
+                progress.clear()
+
+        if verbosity or status != "OK":
+            print(
+                f"y{solution.year}/d{solution.day}/t{solution.task} -> {font_color_status(status)} [{solution.lang}]",
+                flush=True,
+            )
+
+        if status != "OK":
+            source = Path(TASK_PATH.format(year=solution.year, day=solution.day, task=solution.task))
+            print("  Source:", font_color_blue(str((source / f"main.{LANG_EXTENSION[solution.lang]}").absolute())))
+            for path in dict.fromkeys(failure_files):
+                print("  File:", font_color_blue(str(path)))
+            if error_message and verbosity < BATCH_FULL_VERBOSITY:
+                print(font_color_red("  Error:"), error_message)
+    return status
+
+
+def testall(args: argparse.Namespace) -> None:
+    """Run all matching solutions and report failures without stopping the batch.
+
+    Args:
+        args: Optional year, day, task and language filters, plus output verbosity.
+    """
+    started = perf_counter()
+    solutions = find_solutions(args)
+    if not solutions:
+        print(font_color_red("No matching solution files found."))
+        sys.exit(1)
+
+    counts: dict[str, int] = defaultdict(int)
+    for index, solution in enumerate(solutions, start=1):
+        status = run_batch_solution(solution, getattr(args, "verbose", 0), index, len(solutions))
+        counts[status] += 1
+
+    print("\n" + font_color_blue("Batch summary:"))
+    print(
+        " | ".join(
+            font_color_status(status, f"{status}: {counts[status]}") for status in ("OK", "FAIL", "ERROR", "INCOMPLETE")
+        )
+    )
+    print(font_color_blue("Elapsed time:"), f"{perf_counter() - started:.2f}s")
+    if counts["OK"] != len(solutions):
+        sys.exit(1)
+
+
+def testall_cli(subparsers: argparse._SubParsersAction) -> None:
+    """Configure batch testing with optional year, day, task and language filters.
+
+    Args:
+        subparsers: The application's subcommand parser collection.
+    """
+    parser = subparsers.add_parser(
+        "testall",
+        help="Test all matching solutions without generating or submitting answers.",
+    )
+    parser.add_argument("-y", "--year", type=int, help="Only test this year. Defaults to all years.")
+    parser.add_argument("-d", "--day", type=int, help="Only test this day. Defaults to all days.")
+    parser.add_argument("-t", "--task", type=int, choices=(1, 2), help="Only test this task. Defaults to both tasks.")
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        action="count",
+        default=0,
+        help="Show one result line per solution; use -vv for full test and compiler output. Failures are always shown.",
+    )
+    parser.add_argument(
+        "-l",
+        "--lang",
+        "--language",
+        choices=["all", *LANG_EXTENSION],
+        default="all",
+        help="Only test this language. Defaults to all languages; C++ files run once in compiler-default mode.",
+    )
+
 
 def test_cli(subparsers: argparse._SubParsersAction) -> None:
-    """
-    Set up the command-line interface for the 'test' command.
+    """Set up the command-line interface for the 'test' command.
 
     This function configures the argument parser for the 'test' command, allowing users to specify
-    the year, day, task, and options for continuing on failure or solving the task. It ensures that
-    all necessary arguments are available for executing the testing process.
+    the year, day, task, and options for continuing on failure or solving the task. It ensures
+    that all necessary arguments are available for executing the testing process.
 
     Args:
         subparsers (argparse._SubParsersAction): The subparsers action object to which the 'test'
             command parser will be added.
-
     """
     parser: argparse.ArgumentParser = subparsers.add_parser(
         "test",
@@ -816,7 +1222,7 @@ def test_cli(subparsers: argparse._SubParsersAction) -> None:
         "-y",
         "--year",
         type=int,
-        default=datetime.datetime.now(tz=datetime.timezone.utc).year,
+        default=dt.datetime.now(tz=dt.UTC).year,
         help="The year of the Advent of Code challenge (e.g., 2024). Defaults to the current year.",
     )
     parser.add_argument(
@@ -855,8 +1261,7 @@ def test_cli(subparsers: argparse._SubParsersAction) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    """
-    Parse command-line arguments for the application.
+    """Parse command-line arguments for the application.
 
     This function sets up an argument parser with subcommands based on functions that end with
     '_cli'. It returns the parsed arguments as a Namespace object, allowing for easy access to the
@@ -864,7 +1269,6 @@ def parse_args() -> argparse.Namespace:
 
     Returns:
         argparse.Namespace: The parsed command-line arguments.
-
     """
     parser = argparse.ArgumentParser(
         "aoc",
@@ -875,7 +1279,7 @@ def parse_args() -> argparse.Namespace:
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
 
-    subparsers = parser.add_subparsers(dest="command")
+    subparsers = parser.add_subparsers(dest="command", required=True)
     for name, obj in inspect.getmembers(sys.modules[__name__]):
         # Find method with name <command>_cli. E.g.: create_cli, test_cli, ...
         if inspect.isfunction(obj) and name.endswith("_cli"):
@@ -884,7 +1288,19 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def configure_output() -> None:
+    """Use UTF-8 for terminal output in both CLI and editor entry points."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
+
+
 def main() -> None:
+    """Main entry point.
+
+    Configure UTF-8 output and dispatch the requested Advent of Code command.
+    """
+    configure_output()
     args = parse_args()
     getattr(sys.modules[__name__], args.command)(args)
 
