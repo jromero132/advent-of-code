@@ -23,6 +23,7 @@ repos:
         files: ".*"
         args:
           - --profile=black
+          - --line-length=120
           - --project=telegram-auto-texter
 
   - repo: https://github.com/pre-commit/mirrors-mypy

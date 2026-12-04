@@ -1,4 +1,6 @@
 target-version = "py314"
+
+# Widths include indentation but exclude the newline character.
 line-length = 120
 extend-exclude = ["templates/template.py"]
 force-exclude = true
@@ -17,3 +19,6 @@ ignore = ["INP001", "S101", "S324", "T201", "COM812"]
 
 [lint.pydocstyle]
 convention = "google"
+
+[lint.pycodestyle]
+max-doc-length = 100
