@@ -756,17 +756,32 @@ def report_execution_stage(progress: BatchProgress | None, message: str) -> None
     sys.stderr.flush()
 
 
-def get_code_output(sol_file: Path, inp: Path, lang: str, progress: BatchProgress | None = None) -> bytes:
-    """Build and execute a solution, returning only its standard output.
+def _execute_solution(command: list[str], inp: Path, env: dict[str, str] | None, *, stream_output: bool) -> bytes:
+    """Run a solution with the selected input and either stream or capture its output."""
+    with inp.open("rb") as in_file:
+        if stream_output:
+            stream_env = {**(env if env is not None else os.environ), "PYTHONUNBUFFERED": "1"}
+            subprocess.run(command, stdin=in_file, check=True, env=stream_env)  # noqa: S603
+            return b""
+        return subprocess.check_output(  # noqa: S603 - Run the user-selected local solution.
+            command, stdin=in_file, stderr=sys.stderr, env=env
+        ).rstrip()
+
+
+def get_code_output(
+    sol_file: Path, inp: Path, lang: str, progress: BatchProgress | None = None, *, stream_output: bool = False
+) -> bytes:
+    """Build and execute a solution, capturing or streaming its standard output.
 
     Args:
         sol_file: The source file to execute.
         inp: The file to use as standard input.
         lang: A supported language alias, including an optional C++ standard.
         progress: Optional live batch progress.
+        stream_output: Display output directly instead of capturing it.
 
     Returns:
-        The solution output with trailing whitespace removed.
+        The solution output with trailing whitespace removed, or empty bytes when streaming.
 
     Raises:
         FileNotFoundError: If a source file, input file, or toolchain is missing.
@@ -781,13 +796,12 @@ def get_code_output(sol_file: Path, inp: Path, lang: str, progress: BatchProgres
 
     if extension == "py":
         report_execution_stage(progress, f"Running {sol_file.name} with Python")
-        with inp.open("rb") as in_file:
-            return subprocess.check_output(  # noqa: S603 - Run the user-selected local solution.
-                [sys.executable, "-B", str(sol_file)],
-                stdin=in_file,
-                stderr=sys.stderr,
-                env={**os.environ, "PYTHONIOENCODING": "utf-8"},
-            ).rstrip()
+        return _execute_solution(
+            [sys.executable, "-B", str(sol_file)],
+            inp,
+            {**os.environ, "PYTHONIOENCODING": "utf-8"},
+            stream_output=stream_output,
+        )
 
     tool = {"c": "gcc", "cpp": "g++", "go": "go", "cs": "dotnet"}[extension]
     compiler = shutil.which(tool)
@@ -841,10 +855,7 @@ def get_code_output(sol_file: Path, inp: Path, lang: str, progress: BatchProgres
             build_command, check=True, stdout=sys.stderr, stderr=sys.stderr, env=build_env
         )
         report_execution_stage(progress, f"Running {sol_file.name} [{lang}]")
-        with inp.open("rb") as in_file:
-            return subprocess.check_output(  # noqa: S603 - Run the user-selected local solution.
-                command, stdin=in_file, stderr=sys.stderr, env=build_env
-            ).rstrip()
+        return _execute_solution(command, inp, build_env, stream_output=stream_output)
 
 
 def _is_correct_solution(
@@ -961,6 +972,43 @@ def _generate_answer(args: argparse.Namespace, sol_file: Path, day_dir: Path) ->
                 print(font_color_orange("This task was already solved!"))
 
 
+def _run_debug_tests(args: argparse.Namespace, sol_file: Path, sample_inputs: list[Path], day_dir: Path) -> str:
+    """Stream each input case without comparing, saving, or submitting output.
+
+    Args:
+        args: The selected challenge, language, progress and submission options.
+        sol_file: The source file to execute.
+        sample_inputs: List of sample input files to test.
+        day_dir: The directory containing the personal input and answer files.
+
+    Returns:
+        A string indicating the result of the debug tests: "OK" if all tests ran, or "INCOMPLETE"
+            if no samples were found.
+
+    Raises:
+        OSError: If there is an error accessing the input files.
+        subprocess.CalledProcessError: If the solution script fails to execute.
+    """
+    print("Debug mode: output is not compared, saved, or submitted.", flush=True)
+    if not sample_inputs:
+        print(font_color_orange("No sample input files found."), flush=True)
+
+    inputs = [*sample_inputs, day_dir / "task.in"]
+    failed = False
+    for inp in inputs:
+        print(font_color_blue(f"\n--- {inp.name} ({inp.parent}) ---"), flush=True)
+        try:
+            get_code_output(sol_file, inp, args.lang, stream_output=True)
+
+        except (OSError, subprocess.CalledProcessError) as error:
+            failed = True
+            print(font_color_red("ERROR:"), str(error), file=sys.stderr, flush=True)
+
+    if failed:
+        sys.exit(1)
+    return "OK" if sample_inputs else "INCOMPLETE"
+
+
 def test(args: argparse.Namespace) -> str:
     """Run tests for a specific Advent of Code task and compare outputs.
 
@@ -981,6 +1029,10 @@ def test(args: argparse.Namespace) -> str:
     """
     failure_files: list[Path] = getattr(args, "failure_files", [])
     progress: BatchProgress | None = getattr(args, "progress", None)
+    debug = getattr(args, "debug", False)
+    if debug and (args.answer or args.submit):
+        message = "--debug cannot be combined with --answer or --submit."
+        raise ValueError(message)
 
     if args.lang not in LANG_EXTENSION:
         print(
@@ -997,6 +1049,10 @@ def test(args: argparse.Namespace) -> str:
 
     sol_file = task_dir / f"main.{LANG_EXTENSION[args.lang]}"
     sample_inputs = sorted(f for f in tests_dir.iterdir() if f.suffix == ".in") if tests_dir.exists() else []
+    if debug:
+        print(f"Start debugging AOC y{args.year}/d{args.day}/t{args.task}...", flush=True)
+        return _run_debug_tests(args, sol_file, sample_inputs, day_dir)
+
     answer_file = day_dir / f"task{args.task}.out"
     has_stored_answer = answer_file.is_file() and bool(answer_file.read_bytes().strip())
     if progress is not None:
@@ -1132,8 +1188,10 @@ def run_batch_solution(solution: argparse.Namespace, verbosity: int, index: int 
             print("  Source:", font_color_blue(str((source / f"main.{LANG_EXTENSION[solution.lang]}").absolute())))
             for path in dict.fromkeys(failure_files):
                 print("  File:", font_color_blue(str(path)))
+
             if error_message and verbosity < BATCH_FULL_VERBOSITY:
                 print(font_color_red("  Error:"), error_message)
+
     return status
 
 
@@ -1246,6 +1304,11 @@ def test_cli(subparsers: argparse._SubParsersAction) -> None:
         help="Continue running tests even if some fail.",
     )
     parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Stream every sample and task.in without comparing, saving or submitting output.",
+    )
+    parser.add_argument(
         "-a",
         "--answer",
         action="store_true",
@@ -1285,7 +1348,11 @@ def parse_args() -> argparse.Namespace:
         if inspect.isfunction(obj) and name.endswith("_cli"):
             obj(subparsers)
 
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.command == "test" and args.debug and (args.answer or args.submit):
+        parser.error("--debug cannot be combined with --answer or --submit.")
+
+    return args
 
 
 def configure_output() -> None:
