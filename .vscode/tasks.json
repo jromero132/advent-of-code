@@ -5,24 +5,44 @@
     "tasks": [
         {
             "label": "Run solution",
-            "type": "shell",
-            "command": "python ${workspaceFolder}/vscode_tasks/run.py ${file}",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "${workspaceFolder}${pathSeparator}vscode_tasks${pathSeparator}run.py",
+                "${file}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
             "problemMatcher": [
                 "$python"
             ]
         },
         {
             "label": "Test solution",
-            "type": "shell",
-            "command": "python ${workspaceFolder}/vscode_tasks/test.py ${file}",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "${workspaceFolder}${pathSeparator}vscode_tasks${pathSeparator}test.py",
+                "${file}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
             "problemMatcher": [
                 "$python"
             ]
         },
         {
             "label": "Update AoC stars in readme.md",
-            "type": "shell",
-            "command": "python ${workspaceFolder}/vscode_tasks/update_readme_stars.py",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "${workspaceFolder}${pathSeparator}vscode_tasks${pathSeparator}update_readme_stars.py"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
             "problemMatcher": [
                 "$python"
             ]
