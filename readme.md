@@ -1,8 +1,10 @@
 # 🎄 Advent of Code Solutions <!-- sum of stars 1: begin -->(⭐ 290)<!-- sum of stars 1: end --> and CLI 🎄
 
+<a id="advent-of-code-solutions"></a>
+
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/jromero132 "Buy Me a Coffee - jromero132")
 [![Advent of Code](https://img.shields.io/badge/Advent%20of%20Code-ffff66?logo=adventofcode&logoColor=000)](https://adventofcode.com/ "Advent of Code homepage")
-[![Made with Python](https://img.shields.io/badge/Python->=3.10-blue?logo=python&logoColor=white)](https://python.org "Go to Python homepage")
+[![Made with Python](https://img.shields.io/badge/Python->=3.14-blue?logo=python&logoColor=white)](https://python.org "Go to Python homepage")
 ![Last commit](https://img.shields.io/github/last-commit/jromero132/advent-of-code "Last commit")
 ![Language count](https://img.shields.io/github/languages/count/jromero132/advent-of-code?label=Languages)
 ![Badge](https://hitscounter.dev/api/hit?url=https%3A%2F%2Fgithub.com%2Fjromero132%2Fadvent-of-code&label=Visitors&icon=heart-fill&color=%23198754&message=&style=flat&tz=UTC)
@@ -58,12 +60,14 @@ test files, and provides solutions for various tasks.
 
 <!-- no toc -->
 
-- [Advent of Code Solutions and CLI](#-advent-of-code-solutions--and-cli-)
+- [Advent of Code Solutions and CLI](#advent-of-code-solutions)
   - [Stats](#-stats)
   - [Features](#features)
   - [Installation](#installation)
   - [Usage](#usage)
     - [Commands](#commands)
+    - [VS Code helpers](#vs-code-helpers)
+    - [Code quality](#code-quality)
   - [Solutions](#solutions)
     - [Directory Structure](#directory-structure)
   - [Contributing](#contributing)
@@ -73,6 +77,10 @@ test files, and provides solutions for various tasks.
 
 From 2015 to 2024, the Advent of Code calendar had `25` challenges with `2` tasks per challenge, earning you up to `50`
 stars ⭐️ per year. Starting from 2025, it will have `12` challenges per year, for a maximum of `24` stars annually.
+
+The badges below count existing `task1` and `task2` directories, once per task regardless of language.
+They include unfinished placeholders and are not a verified count of stars awarded by Advent of Code.
+Run `python vscode_tasks/update_readme_stars.py` to refresh them.
 
 <!-- Table summary of years: begin -->
 | Year | Stars | Advent of Code Link |
@@ -99,6 +107,8 @@ stars ⭐️ per year. Starting from 2025, it will have `12` challenges per year
 - **Run Tests**: Execute tests for specific tasks with options to continue on failure and solve the
   task in case all tests passed. Take into account that if the puzzle is solved, then the output will
   be copied to the clipboard 😄
+- **Batch Tests**: Filter existing solutions by year, day, task or language, with progress,
+  failure paths, verbosity levels and an elapsed-time summary.
 - **Submit Answer**: Allows you to automatically submit your answer for a specific task in the
   Advent of Code challenges. This feature is essential if you who want to validate your solutions
   against the official Advent of Code server without having to do it manually.
@@ -107,20 +117,47 @@ The `vscode_tasks` directory along with the `.vscode` directory enhances the dev
 for Advent of Code solutions by providing utility scripts and configurations specifically designed
 for use within Visual Studio Code. This feature streamlines the process of executing and testing
 solutions, making it easier to validate outputs and manage tasks. This will add a launch
-configuration to run the current open file solution and 2 tasks, one for running the solution and
-the other one for testing the solution.
+configuration to inspect the current solution's sample outputs and tasks for running samples,
+testing the solution and refreshing README statistics. Testing does not submit answers by default.
 
 ## Installation
 
 This application is cross-platform, so it works on Linux, MacOS and Windows. To use it, ensure you
-have `Python >= 3.10` installed. Clone the repository and install the required dependencies:
+have `Python >= 3.14` installed. Clone the repository and create a virtual environment:
 
 ```bash
 git clone https://github.com/jromero132/advent-of-code
 cd advent-of-code
-pip install -r requirements.txt
-echo "AOC_COOKIE=<your-aoc-session-cookie>" > .env
+python -m venv .venv
 ```
+
+Activate it in PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Or in bash/zsh:
+
+```bash
+source .venv/bin/activate
+```
+
+Then install dependencies using that interpreter:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+For downloads and submissions, create `.env` in the repository root, save it as UTF-8, and add:
+
+```dotenv
+AOC_COOKIE=<your-aoc-session-cookie>
+```
+
+UTF-8 with a BOM and BOM-marked UTF-16 are also accepted. Local testing does not require a cookie.
+Some individual solutions need extra packages; for example, `year/2025/day10/task2/main.py`
+requires SciPy (`python -m pip install scipy`).
 
 > [!NOTE]
 > The `AOC_COOKIE` is your Advent of Code session cookie. You can search for it pressing `F12`
@@ -131,32 +168,162 @@ echo "AOC_COOKIE=<your-aoc-session-cookie>" > .env
 
 ## Usage
 
-The application provides several commands. Use the `--help` option with the app or any command to
-see its usage.
+Run CLI commands from the repository root with the virtual environment active. Use
+`python aoc.py --help` or append `--help` to any command to see its options.
 
 ### Commands
 
+Supported language options (`-l` / `--language`):
+
+| Language | Options | Required toolchain |
+| --- | --- | --- |
+| Python | `py`, `python` | Python 3.14+ (the CLI's interpreter) |
+| C | `c` | GCC, compiled as C17 |
+| C++ (compiler default) | `cpp`, `c++` | G++ |
+| C++98 | `cpp98`, `c++98` | G++ with `-std=c++98` |
+| C++11 | `cpp11`, `c++11` | G++ with `-std=c++11` |
+| C++14 | `cpp14`, `c++14` | G++ with `-std=c++14` |
+| C++20 | `cpp20`, `c++20` | G++ with `-std=c++20` |
+| C# | `cs`, `c#`, `csharp` | .NET SDK 10+ (file-based apps) |
+| Go | `go` | Go |
+
+Install the selected toolchain and ensure its executable is on `PATH`.
+C++ modes share `main.cpp`; switching standards does not create another solution file.
+Compiled solutions use temporary build directories, removed after execution.
+Selecting an older C++ standard requires source code compatible with that standard.
+
 - `create`: Create a new Advent of Code challenge.  
-  Current supported languages: (py | python) (cpp | c++)  
   _Examples:_
-  - `python aoc.py create -d 13`: It creates the Python solution for day 13 of the current year.
+  - `python aoc.py create -d 1`: It creates the Python solution for day 1 of the current year.
   - `python aoc.py create -y 2021 -d 13`: It creates the Python solution for day 13 of year 2021.
   - `python aoc.py create -y 2021 -d 13 -l cpp`: It creates the C++ solution for day 13 of year 2021.
+  - `python aoc.py create -d 1 -l go`: It creates a Go solution.
+  - `python aoc.py create -d 1 -l cs`: It creates a C# solution.
 
 - `test`: Run tests for one Advent of Code challenge.  
-  Current supported languages: (py | python) (cpp | c++)  
+  Compare complete sample outputs and, when available, the stored personal answer. Fill each
+  `tests/*.out` file with the full expected output, including every line of visual answers.
   _Examples:_
-  - `python aoc.py test -d 13`: It tests the Python solution for task 1 of day 13 of the current year.
-  - `python aoc.py test -y 2021 -d 13`: It tests the Python solution for task 1 of day 13 of year 2021.
-  - `python aoc.py test -y 2021 -d 13 -t 2`: It tests the Python solution for task 2 of day 13 of year 2021.
-  - `python aoc.py test -y 2021 -d 13 -t 2 -l cpp`: It tests the C++ solution for task 2 of day 13 of year 2021.
-  - `python aoc.py test -d 13 --submit`: It tests task 1 and submits the answer if the tests pass.
+  - `python aoc.py test -d 1`: Test Python task 1 of day 1 of the current year.
+  - `python aoc.py test -y 2017 -d 8`: Test an included Python solution (task 1).
+  - `python aoc.py test -y 2017 -d 8 -t 2`: Test the included task 2 solution.
+  - `python aoc.py test -y 2025 -d 1 -t 2 -l cpp`: Test an included C++ solution with G++.
+  - `python aoc.py test -y 2017 -d 8 -c`: Continue checking samples after a mismatch.
+  - `python aoc.py test -d 6 -t 1 --debug`: Stream debug prints for every sample and `task.in`.
+  - `python aoc.py test -d 1 --answer`: Save the generated answer and copy it to the clipboard.
+  - `python aoc.py test -d 1 --submit`: Generate and submit the answer if samples do not fail.
+  - `python aoc.py test -d 1 -l c`: It compiles and tests the C solution.
+  - `python aoc.py test -d 1 -l cpp20`: It compiles and tests `main.cpp` using C++20.
+  - `python aoc.py test -d 1 -l go`: It builds and tests the Go solution.
+  - `python aoc.py test -d 1 -l cs`: It builds and tests the C# solution.
+
+  C, Go and C# examples require creating and implementing those solutions first.
+  `--submit` implies answer generation; a rejected submission exits with a failure status.
+  Missing sample files are reported, but an explicitly requested `--answer` or `--submit`
+  can still run the personal input. Review the solution before submitting.
+  Debug mode runs all inputs even if one fails and displays stdout and stderr without comparing
+  outputs. It does not need expected `.out` files and cannot save or submit an answer. Missing
+  `task.in` or a failed execution gives a nonzero exit status; missing samples are reported.
+
+- `testall`: Run all matching solutions and print a summary. It never generates or submits answers.
+  - `python aoc.py testall`: Run every solution in every available language.
+  - `python aoc.py testall -t 1`: Run only task 1 across all years.
+  - `python aoc.py testall -t 2`: Run only task 2 across all years.
+  - `python aoc.py testall -y 2025`: Run all tasks from 2025.
+  - `python aoc.py testall -y 2025 -t 1`: Run only task 1 from 2025.
+  - `python aoc.py testall -y 2025 -d 1 -l py`: Run only Python solutions for day 1 of 2025.
+  - `python aoc.py testall -l cpp20`: Run all C++ solutions using C++20.
+  - `python aoc.py testall -v`: Show one `yXXXX/dX/tX -> RESULT [language]` line per solution and totals.
+  - `python aoc.py testall -vv`: Stream full test and compiler output live, with result lines and totals.
+
+  In an interactive terminal, the default shows two replace-in-place progress lines: the current
+  solution and its position in the batch, then the current input test and its position within that solution.
+  The input count includes `task.in` when a stored answer is available for comparison.
+  With `-v`, solution headers and results are permanent, with one temporary input-progress line.
+  With `-vv`, input names and compilation/execution stages are printed immediately rather than buffered.
+  Temporary progress is disabled when output is redirected; summaries include the total elapsed time.
+  By default, only totals and failed or incomplete solutions remain after execution. Failed source, input, and
+  expected-output paths are shown at every verbosity level; missing tests or answer paths are also reported.
+  Use `-vv` to see runtime and compiler diagnostics in full, including for successful solutions.
+  The batch continues after failures. `OK` means all sample tests and the stored puzzle answer passed.
+  `FAIL` means an output mismatch, `ERROR` means execution, compilation, or required files/tools failed,
+  and `INCOMPLETE` means sample tests or a nonempty stored answer were missing.
+  The command exits with a nonzero status if any result is not `OK`, or if no solutions match.
+  All-language runs require all corresponding toolchains. C++ files run once, not once per standard.
+
+  A small example using included Python solutions:
+
+  ```bash
+  python aoc.py testall -y 2017 -d 8 -l py
+  ```
+
+  Its summary is:
+
+  ```text
+  Batch summary:
+  OK: 2 | FAIL: 0 | ERROR: 0 | INCOMPLETE: 0
+  Elapsed time: ...s
+  ```
+
+  The year filter accepts one year per invocation. To run selected years in PowerShell:
+
+  ```powershell
+  foreach ($year in 2015, 2016) {
+      python aoc.py testall -y $year -l py
+      if ($LASTEXITCODE -ne 0) { break }
+  }
+  ```
 
 - `maketests`: Create test files for one Advent of Code challenge.  
   This barely creates empty files, so, pretty much not used ;)  
   _Examples:_
-  - `python aoc.py maketests -n 2 -d 13 -t 1`: It creates 2 tests for task 1 of day 13 of the current year.
+  - `python aoc.py maketests -n 2 -d 1 -t 1`: It creates 2 tests for task 1 of day 1 of the current year.
   - `python aoc.py maketests -n 2 -y 2021 -d 13 -t 1`: It creates 2 tests for task 1 of day 13 of year 2021.
+
+### VS Code helpers
+
+Select the repository's `.venv` with **Python: Select Interpreter**. Tasks use the selected
+interpreter and pass file paths as separate process arguments, including paths containing spaces.
+Open a solution source file before running a task:
+
+| Task | Behavior |
+| --- | --- |
+| Run solution | Display complete sample outputs and compare them with their `.out` files. |
+| Test solution | Validate samples and the stored personal answer; never generate or submit by default. |
+| Update AoC stars in readme.md | Refresh the task-directory badges and table. |
+
+Both runners infer Python, C, C++, C# or Go from the source extension and share the CLI's
+execution and temporary-build cleanup. Failures produce nonzero exit statuses.
+The debugger configuration runs the sample-output helper.
+
+The helpers also accept direct commands:
+
+```powershell
+python .\vscode_tasks\run.py .\year\2017\day08\task1\main.py
+python .\vscode_tasks\test.py .\year\2017\day08\task1\main.py
+python .\vscode_tasks\test.py .\year\2025\day01\task1\main.cpp -l cpp20
+```
+
+Add `--answer` to the test helper to save and copy an answer, or `--submit` to submit it explicitly.
+Do not add these flags to the default VS Code task unless automatic submission is intentional.
+The test helper treats missing samples or a missing/blank stored answer as an incomplete check
+and exits with a failure status.
+
+### Code quality
+
+Python code uses the shared `ruff.toml` configuration. Across source files, docstrings and comments
+are limited to **100 characters**, and code to **120 characters**. Both limits include indentation
+but exclude the newline character. VS Code shows both rulers. Ruff checks Python code, docstrings
+and standalone comments; inline comments should follow the same 100-character limit.
+
+```bash
+python -m pre_commit install
+python -m ruff check aoc.py vscode_tasks year
+python -m ruff format --check aoc.py vscode_tasks year
+python -m pre_commit run --files aoc.py vscode_tasks/run.py vscode_tasks/test.py vscode_tasks/update_readme_stars.py
+```
+
+The pre-commit Ruff lint hook excludes `year`, so run the direct Ruff check above for solutions.
 
 ## Solutions
 
@@ -193,15 +360,16 @@ advent-of-code
 │   ├── ⋮
 │   ├── ⋮
 │   ├── ⋮
-│   └── 2025
+│   └── 2026
 │       └── ⋮
 └── ⋮
 ```
 
-`year/**`: Contains subdirectories for each year of challenges. For instance, from 2015 to 2023.
+`year/**`: Contains a subdirectory for each represented challenge year.
 
 `day##/**`: Contains the solutions and additional files for each specified day of the Advent of Code
-challenges. The days are numbered from `01` to `25`. Inside each day directory you will find:
+challenges. Days run from `01` to `25` through 2024, and from `01` to `12` starting in 2025.
+Inside each day directory you will find:
 
 - `task1/**`: This directory contains the solution for the first task of the Advent of Code
   challenge for a specific year and day.
@@ -209,7 +377,8 @@ challenges. The days are numbered from `01` to `25`. Inside each day directory y
     - `*.in`: Sample input data for testing the solutions.
     - `*.out`: Expected output for the corresponding input.
   - `main.py`: Contains the implementation of the solution for the respective task.
-    It processes input from `task.in`, `tests/*.in` or standard input.
+    Programs read standard input; the runner supplies `task.in` or a sample `.in` file.
+    Other languages use `main.c`, `main.cpp`, `main.cs` or `main.go` in the same task directory.
 - `task2/**`: This directory contains the solution for the second task of the Advent of Code
   challenge for a specific year and day. It has the same structure as the `task1` directory.
 - `task.in`: This file contains my personal input data required for both tasks solutions for the
