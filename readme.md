@@ -156,8 +156,8 @@ AOC_COOKIE=<your-aoc-session-cookie>
 ```
 
 UTF-8 with a BOM and BOM-marked UTF-16 are also accepted. Local testing does not require a cookie.
-Some individual solutions need extra packages; for example, `year/2025/day10/task2/main.py`
-requires SciPy (`python -m pip install scipy`).
+The requirements also include SciPy for `year/2025/day10/task2` and sortedcontainers for
+`year/2022/day14`.
 
 > [!NOTE]
 > The `AOC_COOKIE` is your Advent of Code session cookie. You can search for it pressing `F12`
@@ -219,6 +219,8 @@ Selecting an older C++ standard requires source code compatible with that standa
 
   C, Go and C# examples require creating and implementing those solutions first.
   `--submit` implies answer generation; a rejected submission exits with a failure status.
+  A single-line answer with leading whitespace requires confirmation before submission; without
+  confirmation, it is not submitted. The generated answer is still saved and copied.
   Missing sample files are reported, but an explicitly requested `--answer` or `--submit`
   can still run the personal input. Review the solution before submitting.
   Debug mode runs all inputs even if one fails and displays stdout and stderr without comparing

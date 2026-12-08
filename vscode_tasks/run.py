@@ -79,7 +79,7 @@ def main() -> None:
         print_box(f"> {inp.name} <", LINE_SIZE)
         try:
             ans = aoc.get_code_output(args.solution, inp, args.lang)
-            sol = inp.with_suffix(".out").read_bytes().strip()
+            sol = inp.with_suffix(".out").read_bytes().rstrip()
 
         except (OSError, subprocess.CalledProcessError) as error:
             print(aoc.font_color_red("ERROR:"), str(error), file=sys.stderr)

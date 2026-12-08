@@ -4,3 +4,5 @@ pre-commit>=4,<5
 ruff==0.17.6
 pyperclip>=1.9,<1.10
 python-dotenv>=1.0.1,<1.1
+scipy>=1.16.2,<2
+sortedcontainers>=2.4,<3

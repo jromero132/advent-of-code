@@ -888,7 +888,7 @@ def _is_correct_solution(
     try:
         ans = get_code_output(sol_file, input_file, args.lang, progress)
         with output_file.open("rb") as out_file:
-            sol = out_file.read().strip()
+            sol = out_file.read().rstrip()
 
     except OSError, subprocess.CalledProcessError:
         failure_files.extend((input_file, output_file))
@@ -945,7 +945,7 @@ def _generate_answer(args: argparse.Namespace, sol_file: Path, day_dir: Path) ->
         day_dir: The directory containing the personal input and answer files.
 
     Raises:
-        SystemExit: If Advent of Code rejects the submitted answer.
+        SystemExit: If submission is declined or Advent of Code rejects the answer.
     """
     progress: BatchProgress | None = getattr(args, "progress", None)
     if progress is not None:
@@ -960,6 +960,17 @@ def _generate_answer(args: argparse.Namespace, sol_file: Path, day_dir: Path) ->
     pyperclip.copy(ans_decoded)
 
     if args.submit:
+        if ans_decoded and len(ans_decoded.splitlines()) == 1 and ans_decoded[0].isspace():
+            try:
+                confirmation = input("Warning: answer has leading whitespace. Submit anyway? [y/N]: ")
+
+            except EOFError:
+                confirmation = ""
+
+            if confirmation.strip().lower() not in ("y", "yes"):
+                print("Answer not submitted.")
+                sys.exit(1)
+
         match submit_answer(args.year, args.day, args.task, ans_decoded):
             case 1:
                 print(font_color_green("Task solved!"))
