@@ -1,24 +1,25 @@
-"""
+# Copyright (c) 2017 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2017 - Day 6, Task 1.
+
+URL: https://adventofcode.com/2017/day/6
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2017 ; day=6 ; task=1)
 """
 
 import sys
 
 
 def get_index_of_max(memory: tuple[int]) -> int:
-    """
-    Find the index of the maximum value in a tuple of integers.
+    """Find the index of the maximum value in a tuple of integers.
 
-    This function iterates through the provided tuple and identifies the index of the largest integer. It returns the
-    index of the first occurrence of the maximum value found.
+    This function iterates through the provided tuple and identifies the index of the largest
+    integer. It returns the index of the first occurrence of the maximum value found.
 
     Args:
         memory (tuple[int]): A tuple of integers to search for the maximum value.
 
     Returns:
         int: The index of the maximum value in the tuple.
-
     """
     index_of_max = 0
     for i in range(1, len(memory)):
@@ -28,19 +29,17 @@ def get_index_of_max(memory: tuple[int]) -> int:
 
 
 def redistribute_grid(memory: tuple[int]) -> tuple[int]:
-    """
-    Redistribute memory blocks across a grid based on the maximum value.
+    """Redistribute memory blocks across a grid based on the maximum value.
 
-    This function takes a tuple representing memory blocks and redistributes them evenly across the grid, starting from
-    the index of the maximum value. The maximum value is set to zero, and the blocks are distributed to the subsequent
-    indices.
+    This function takes a tuple representing memory blocks and redistributes them evenly across
+    the grid, starting from the index of the maximum value. The maximum value is set to zero, and
+    the blocks are distributed to the subsequent indices.
 
     Args:
         memory (tuple[int]): A tuple of integers representing memory blocks.
 
     Returns:
         tuple[int]: A new tuple representing the redistributed memory blocks.
-
     """
     n, idx = len(memory), get_index_of_max(memory)
     blocks, blocks_remaining = memory[idx] // n, memory[idx] % n
@@ -53,6 +52,11 @@ def redistribute_grid(memory: tuple[int]) -> tuple[int]:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads a sequence of integers from standard input, representing memory blocks, and prints the
+    number of redistribution cycles required to reach a previously seen configuration.
+    """
     grid = tuple(int(x) for x in sys.stdin.read().split())
     seen_states = set()
     while grid not in seen_states:

@@ -1,0 +1,7 @@
+small (9)
+branch (3) -> leafone, leaftwo, leafbad
+leafone (2)
+base (5) -> branch, small, twin
+leafbad (4)
+leaftwo (2)
+twin (9)

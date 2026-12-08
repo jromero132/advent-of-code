@@ -1,17 +1,19 @@
-"""
+# Copyright (c) 2017 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2017 - Day 6, Task 2.
+
+URL: https://adventofcode.com/2017/day/6
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2017 ; day=6 ; task=2)
 """
 
 import sys
 
 
 def get_index_of_max(memory: tuple[int]) -> int:
-    """
-    Find the index of the maximum value in a tuple of integers.
+    """Find the index of the maximum value in a tuple of integers.
 
-    This function iterates through the provided tuple and identifies the index of the largest integer. It returns the
-    index of the first occurrence of the maximum value found.
+    This function iterates through the provided tuple and identifies the index of the largest
+    integer. It returns the index of the first occurrence of the maximum value found.
 
     Args:
         memory (tuple[int]): A tuple of integers to search for the maximum value.
@@ -28,12 +30,11 @@ def get_index_of_max(memory: tuple[int]) -> int:
 
 
 def redistribute_grid(memory: tuple[int]) -> tuple[int]:
-    """
-    Redistribute memory blocks across a grid based on the maximum value.
+    """Redistribute memory blocks across a grid based on the maximum value.
 
-    This function takes a tuple representing memory blocks and redistributes them evenly across the grid, starting from
-    the index of the maximum value. The maximum value is set to zero, and the blocks are distributed to the subsequent
-    indices.
+    This function takes a tuple representing memory blocks and redistributes them evenly across
+    the grid, starting from the index of the maximum value. The maximum value is set to zero, and
+    the blocks are distributed to the subsequent indices.
 
     Args:
         memory (tuple[int]): A tuple of integers representing memory blocks.
@@ -53,6 +54,12 @@ def redistribute_grid(memory: tuple[int]) -> tuple[int]:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads a space-separated list of integers from standard input, representing memory blocks,
+    and performs the redistribution process until a repeated configuration is found. Prints the
+    number of cycles in the loop.
+    """
     grid = tuple(int(x) for x in sys.stdin.read().split())
     seen_states, max_seen, cur_seen = set(), 1, 0
     while True:

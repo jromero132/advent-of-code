@@ -1,18 +1,20 @@
-"""
+# Copyright (c) 2017 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2017 - Day 2, Task 2.
+
+URL: https://adventofcode.com/2017/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2017 ; day=2 ; task=2)
 """
 
 import sys
 
 
 def get_divisible_value(nums: list[int]) -> int:
-    """
-    Find the first pair of numbers in the list that are divisible.
+    """Find the first pair of numbers in the list that are divisible by each other.
 
     This function iterates through a list of integers to identify the first pair of numbers where
-    one number is divisible by the other. It returns the result of the division of the larger number
-    by the smaller number.
+    one number is divisible by the other. It returns the result of the division of the larger
+    number by the smaller number.
 
     Args:
         nums (list[int]): A list of integers to check for divisibility.
@@ -20,7 +22,6 @@ def get_divisible_value(nums: list[int]) -> int:
     Returns:
         int: The result of the division of the two divisible numbers, or None if no such pair
             exists.
-
     """
     for i in range(len(nums)):
         for j in range(i + 1, len(nums)):
@@ -34,6 +35,11 @@ def get_divisible_value(nums: list[int]) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads lines of integers from standard input, finds the divisible value for each line, and
+    accumulates the results.
+    """
     ans = 0
     for line in sys.stdin:
         nums = [int(n) for n in line.split()]

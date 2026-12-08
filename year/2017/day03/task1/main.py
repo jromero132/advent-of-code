@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2017 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2017 - Day 3, Task 1.
+
+URL: https://adventofcode.com/2017/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2017 ; day=3 ; task=1)
 """
 
 import sys
@@ -8,6 +11,10 @@ from math import sqrt
 
 
 def main() -> None:
+    """Main entry point.
+
+    Computes the Manhattan distance from the center of the spiral grid to the position `pos`.
+    """
     pos = int(sys.stdin.readline())
     if pos == 1:
         print(0)

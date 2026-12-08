@@ -1,0 +1,4 @@
+a inc 5 if b == 0
+a dec 7 if a >= 5
+b inc 3 if a < 0
+c inc 9 if b != 3
