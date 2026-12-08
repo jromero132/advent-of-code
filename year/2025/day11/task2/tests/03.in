@@ -1,0 +1,4 @@
+svr: dac
+dac: fft
+fft: out foo
+foo: out

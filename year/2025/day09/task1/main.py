@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2025 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2025 - Day 9, Task 1.
+
+URL: https://adventofcode.com/2025/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=9 ; task=1)
 """
 
 import sys
@@ -8,6 +11,10 @@ from itertools import product
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the largest rectangle with two opposite corners at listed tiles.
+    """
     points = [tuple(map(int, line.split(","))) for line in sys.stdin.read().splitlines()]
 
     ans = 0

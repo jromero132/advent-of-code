@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2025 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2025 - Day 9, Task 2.
+
+URL: https://adventofcode.com/2025/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=9 ; task=2)
 """
 
 import sys
@@ -8,12 +11,25 @@ import sys
 
 def get_rectangle_fill(
     grid: list[list[int]],
-    compressed_x: list[int],
-    compressed_y: list[int],
+    compressed_x: dict[int, int],
+    compressed_y: dict[int, int],
     p1: tuple[int, int],
     p2: tuple[int, int],
-) -> bool:
-    # To calculate the sum of the rectangle in the grid, we need the top-left and bottom-right points
+) -> int:
+    """Calculate a rectangle's area when every compressed cell is filled.
+
+    Args:
+        grid: The two-dimensional prefix sums of occupied compressed cells.
+        compressed_x: The compressed index for each original x coordinate.
+        compressed_y: The compressed index for each original y coordinate.
+        p1: The first opposite corner.
+        p2: The second opposite corner.
+
+    Returns:
+        The original rectangle area, or zero when it is not fully filled.
+    """
+    # To calculate the sum of the rectangle in the grid, we need the top-left and bottom-right
+    # points
     x1, y1 = min(p1[0], p2[0]), min(p1[1], p2[1])
     x2, y2 = max(p1[0], p2[0]), max(p1[1], p2[1])
 
@@ -24,16 +40,39 @@ def get_rectangle_fill(
     return (x2 - x1 + 1) * (y2 - y1 + 1) if rect_sum == (cx2 - cx1 + 1) * (cy2 - cy1 + 1) else 0
 
 
-def main() -> None:
-    points = [tuple(map(int, line.split(",")))[::-1] for line in sys.stdin.read().splitlines()]
-    points_x, points_y = set(), set()
-    for x, y in points:
-        points_x.update((x - 1, x, x + 1))
-        points_y.update((y - 1, y, y + 1))
+def fill_exterior(grid: list[list[int]]) -> None:
+    """Mark cells reachable from outside the polygon as empty.
 
-    compressed_x = {x: i for i, x in enumerate(sorted(points_x))}
-    compressed_y = {y: i for i, y in enumerate(sorted(points_y))}
+    Args:
+        grid: Compressed cells with a marked boundary and unclassified interior.
+    """
+    n, m = len(grid), len(grid[0])
+    stack = [(0, 0)]
+    grid[0][0] = 0
+    while stack:
+        x, y = stack.pop()
+        for dx, dy in ((-1, 0), (0, 1), (1, 0), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < n and 0 <= ny < m and grid[nx][ny] == -1:
+                stack.append((nx, ny))
+                grid[nx][ny] = 0
 
+
+def build_prefix_sum(
+    points: list[tuple[int, int]],
+    compressed_x: dict[int, int],
+    compressed_y: dict[int, int],
+) -> list[list[int]]:
+    """Fill the compressed polygon and build prefix sums for rectangle queries.
+
+    Args:
+        points: Polygon corners in boundary order.
+        compressed_x: Compressed indices keyed by original x coordinate.
+        compressed_y: Compressed indices keyed by original y coordinate.
+
+    Returns:
+        Prefix sums counting filled compressed cells.
+    """
     n, m = len(compressed_x), len(compressed_y)
     grid = [[-1] * m for _ in range(n)]
 
@@ -54,15 +93,7 @@ def main() -> None:
                 grid[j][y1] = 1
 
     # Fill out of the boundary -> Assuming that (0, 0) is out of the boundary :)
-    stack = [(0, 0)]
-    grid[0][0] = 0
-    while stack:
-        x, y = stack.pop()
-        for dx, dy in ((-1, 0), (0, 1), (1, 0), (0, -1)):
-            nx, ny = x + dx, y + dy
-            if 0 <= nx < n and 0 <= ny < m and grid[nx][ny] == -1:
-                stack.append((nx, ny))
-                grid[nx][ny] = 0
+    fill_exterior(grid)
 
     # Fill inside the boundary -> Easy since you are either inside the boundary or outside
     # and we check the outside already :)
@@ -76,6 +107,25 @@ def main() -> None:
     for i in range(n):
         for j in range(m):
             prefix_sum[i + 1][j + 1] = grid[i][j] + prefix_sum[i][j + 1] + prefix_sum[i + 1][j] - prefix_sum[i][j]
+
+    return prefix_sum
+
+
+def main() -> None:
+    """Main entry point.
+
+    Find the largest rectangle fully contained in the permitted tile region.
+    """
+    points = [tuple(map(int, line.split(",")))[::-1] for line in sys.stdin.read().splitlines()]
+    points_x, points_y = set(), set()
+    for x, y in points:
+        points_x.update((x - 1, x, x + 1))
+        points_y.update((y - 1, y, y + 1))
+
+    compressed_x = {x: i for i, x in enumerate(sorted(points_x))}
+    compressed_y = {y: i for i, y in enumerate(sorted(points_y))}
+
+    prefix_sum = build_prefix_sum(points, compressed_x, compressed_y)
 
     ans = 0
     for i in range(len(points)):

@@ -1,7 +1,11 @@
+// Copyright (c) 2025 - Jose A. Romero (jromero132)
+
 /*
-Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=3 ; task=2)
-*/
+ * Advent of Code 2025 - Day 3, Task 2
+ *
+ * URL: https://adventofcode.com/2025/day/3
+ * Author: Jose A. Romero
+ */
 
 #include <bits/stdc++.h>
 

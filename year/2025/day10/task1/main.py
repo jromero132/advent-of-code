@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2025 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2025 - Day 10, Task 1.
+
+URL: https://adventofcode.com/2025/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=10 ; task=1)
 """
 
 import sys
@@ -8,6 +11,10 @@ from collections import deque
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the fewest button presses needed to reach each indicator pattern.
+    """
     ans = 0
     for line in sys.stdin:
         config = line.strip().split()
@@ -34,7 +41,8 @@ def main() -> None:
             # Try pressing each button from current state
             for btn in btns:
                 # XOR toggles bits: 0^1=1 (turns on), 1^1=0 (turns off)
-                # So XOR simulates pressing the buttons: light on (bit 1) -> light off (bit 0) and viceversa
+                # So XOR simulates pressing the buttons: light on (bit 1) -> light off (bit 0) and
+                # viceversa
                 if (next_node := (cur_node ^ btn)) not in checked:
                     checked.add(next_node)
                     q.append((next_node, btn_presses + 1))

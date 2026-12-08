@@ -1,7 +1,11 @@
+// Copyright (c) 2025 - Jose A. Romero (jromero132)
+
 /*
-Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=4 ; task=2)
-*/
+ * Advent of Code 2025 - Day 4, Task 2
+ *
+ * URL: https://adventofcode.com/2025/day/4
+ * Author: Jose A. Romero
+ */
 
 #include <bits/stdc++.h>
 
@@ -33,14 +37,18 @@ int main() {
                     int cnt = 0;
                     for (int di = -1 ; di <= 1 ; ++di) {
                         for (int dj = -1 ; dj <= 1 ; ++dj) {
-                            cnt += 0 <= i + di && i + di < n && 0 <= j + dj && j + dj < m && grid[i + di][j + dj] == '@';
+                            cnt += 0 <= i + di && i + di < n && 0 <= j + dj && j + dj < m
+                                && grid[i + di][j + dj] == '@';
                         }
                     }
-                    if (cnt < 5) {  // It should be less than 5 because when di = dj = 0 then it counts itself :)
+                    // It should be less than 5 because when di = dj = 0 then it counts itself :)
+                    if (cnt < 5) {
                         ++cur;
-                        // We can remove it here already, since at the end of this step, it will be removed anyways
+                        // We can remove it here already, since at the end of this step, it will be
+                        // removed anyways
                         // and it won't be counted in next step, for the next rolls.
-                        // So it really does not matter if we remove it here or in another run after the for loops :)
+                        // So it really does not matter if we remove it here or in another run after
+                        // the for loops :)
                         grid[i][j] = '.';
                     }
                 }

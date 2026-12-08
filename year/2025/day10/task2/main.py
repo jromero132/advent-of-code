@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2025 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2025 - Day 10, Task 2.
+
+URL: https://adventofcode.com/2025/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=10 ; task=2)
 """
 
 import sys
@@ -9,6 +12,10 @@ from scipy.optimize import linprog
 
 
 def main() -> None:
+    """Main entry point.
+
+    Solve the joltage constraints and sum the minimum button-press counts.
+    """
     ans = 0
     for line in sys.stdin:
         config = line.strip().split()
@@ -29,7 +36,7 @@ def main() -> None:
         # integrality=True forces integer solutions (can't press button 0.5 times)
         result = linprog(
             [1] * len(btns),  # Objective: minimize total presses
-            A_eq=list(zip(*btns)),  # Equality constraints matrix (transposed)
+            A_eq=list(zip(*btns, strict=False)),  # Equality constraints matrix (transposed)
             b_eq=target,  # Target result: joltage values
             integrality=True,  # Integer programming (not just linear)
         )

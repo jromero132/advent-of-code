@@ -1,7 +1,11 @@
+// Copyright (c) 2025 - Jose A. Romero (jromero132)
+
 /*
-Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=4 ; task=1)
-*/
+ * Advent of Code 2025 - Day 4, Task 1
+ *
+ * URL: https://adventofcode.com/2025/day/4
+ * Author: Jose A. Romero
+ */
 
 #include <bits/stdc++.h>
 
@@ -33,7 +37,8 @@ int main() {
                         cnt += 0 <= i + di && i + di < n && 0 <= j + dj && j + dj < m && grid[i + di][j + dj] == '@';
                     }
                 }
-                ans += cnt < 5;  // It should be less than 5 because when di = dj = 0 then it counts itself :)
+                // It should be less than 5 because when di = dj = 0 then it counts itself :)
+                ans += cnt < 5;
             }
         }
     }

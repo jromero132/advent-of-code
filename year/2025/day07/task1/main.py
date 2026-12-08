@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2025 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2025 - Day 7, Task 1.
+
+URL: https://adventofcode.com/2025/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=7 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Propagate beams through the manifold and count splitter activations.
+    """
     grid = [f".{line}." for line in sys.stdin.read().splitlines()]
     n, m = len(grid), len(grid[0])
 

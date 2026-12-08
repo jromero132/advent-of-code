@@ -1,7 +1,11 @@
+// Copyright (c) 2025 - Jose A. Romero (jromero132)
+
 /*
-Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=2 ; task=2)
-*/
+ * Advent of Code 2025 - Day 2, Task 2
+ *
+ * URL: https://adventofcode.com/2025/day/2
+ * Author: Jose A. Romero
+ */
 
 #include <bits/stdc++.h>
 
@@ -17,7 +21,8 @@ int main() {
     for (int i = 0 ; i < 1e6 ; ++i) {
         string s = to_string(i), ss = s;
 
-        for (int r = 10 / s.length() ; r >= 2 ; --r) {  // Number of repetitions, from 2 to 10 / s.length()
+        // Number of repetitions, from 2 to 10 / s.length()
+        for (int r = 10 / s.length() ; r >= 2 ; --r) {
             ss += s;
             invalid_ids_set.insert(stoll(ss));
         }

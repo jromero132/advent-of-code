@@ -1,23 +1,30 @@
-"""
+# Copyright (c) 2025 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2025 - Day 5, Task 1.
+
+URL: https://adventofcode.com/2025/day/5
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2025 ; day=5 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count ingredient IDs contained in at least one fresh range.
+    """
     inp_ranges, ids = sys.stdin.read().split("\n\n")
     inp_ranges = sorted([*map(int, i.split("-"))] for i in inp_ranges.splitlines())
     ids = sorted([*map(int, ids.splitlines())])
 
     ranges = [inp_ranges[0]]
-    for l, r in inp_ranges[1:]:
-        if l <= ranges[-1][1]:
-            ranges[-1][1] = max(ranges[-1][1], r)
+    for left, right in inp_ranges[1:]:
+        if left <= ranges[-1][1]:
+            ranges[-1][1] = max(ranges[-1][1], right)
 
         else:
-            ranges.append([l, r])
+            ranges.append([left, right])
 
     ans = 0
     i, p = 0, 0
