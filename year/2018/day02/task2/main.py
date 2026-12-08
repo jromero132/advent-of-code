@@ -1,18 +1,20 @@
-"""
+# Copyright (c) 2018 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2018 - Day 2, Task 2.
+
+URL: https://adventofcode.com/2018/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2018 ; day=2 ; task=2)
 """
 
 import sys
 
 
 def get_solution(line1: str, line2: str) -> str:
-    """
-    Find a common substring by removing one differing character.
+    """Find a common substring by removing one differing character.
 
     This function compares two strings and returns a new string formed by removing one character
-    from the first string if the two strings differ by exactly one character. If the strings are of
-    different lengths and one starts or ends with the other, it returns the shorter string;
+    from the first string if the two strings differ by exactly one character. If the strings are
+    of different lengths and one starts or ends with the other, it returns the shorter string;
     otherwise, it returns None.
 
     Args:
@@ -21,7 +23,6 @@ def get_solution(line1: str, line2: str) -> str:
 
     Returns:
         str: A new string with one character removed if the conditions are met, or None if not.
-
     """
     if len(line1) < len(line2):
         line1, line2 = line2, line1
@@ -42,6 +43,11 @@ def get_solution(line1: str, line2: str) -> str:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads a sequence of strings from standard input, representing box IDs, and prints the common
+    substring of the two IDs that differ by exactly one character.
+    """
     prev_lines = []
     for line in sys.stdin:
         for prev_line in prev_lines:

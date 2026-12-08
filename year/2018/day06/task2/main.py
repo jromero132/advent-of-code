@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2018 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2018 - Day 6, Task 2.
+
+URL: https://adventofcode.com/2018/day/6
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2018 ; day=6 ; task=2)
 """
 
 import itertools
@@ -8,11 +11,10 @@ import sys
 
 
 def get_manhattan_distance(point1: tuple[int, int], point2: tuple[int, int]) -> int:
-    """
-    Calculate the Manhattan distance between two points in a 2D space.
+    """Calculate the Manhattan distance between two points in a 2D space.
 
-    This function computes the distance between two points defined by their x and y coordinates using the Manhattan
-    distance formula, which sums the absolute differences of their coordinates.
+    This function computes the distance between two points defined by their x and y coordinates
+    using the Manhattan distance formula, which sums the absolute differences of their coordinates.
 
     Args:
         point1 (tuple[int, int]): The first point as a tuple of (x, y) coordinates.
@@ -26,9 +28,17 @@ def get_manhattan_distance(point1: tuple[int, int], point2: tuple[int, int]) -> 
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads a list of coordinates from standard input and prints the size of the region containing
+    all locations which have a total distance to all given coordinates of less than a specified
+    maximum distance.
+    """
+    max_coords_in_sample = 10
+
     coords = [tuple(int(x) for x in line.split(", ")) for line in sys.stdin]
     min_x, min_y, max_x, max_y = coords[0][0], coords[0][1], coords[0][0], coords[0][1]
-    max_dist = 32 if len(coords) < 10 else 10000
+    max_dist = 32 if len(coords) < max_coords_in_sample else 10000
     for x, y in coords[1:]:
         min_x = min(min_x, x)
         min_y = min(min_y, y)

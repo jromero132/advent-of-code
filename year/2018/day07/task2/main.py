@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2018 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2018 - Day 7, Task 2.
+
+URL: https://adventofcode.com/2018/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2018 ; day=7 ; task=2)
 """
 
 import heapq
@@ -9,6 +12,13 @@ from collections import defaultdict
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads a list of dependency rules from standard input and calculates the total time required to
+    complete all tasks with multiple workers and task durations.
+    """
+    max_workers = 5
+
     edges, in_degree = defaultdict(list), defaultdict(int)
     for line in sys.stdin:
         parts = line.split()
@@ -16,13 +26,13 @@ def main() -> None:
         edges[v].append(w)
         in_degree[w] += 1
 
-    if len(edges) <= 5:
+    if len(edges) <= max_workers:  # Sample input case
         base_time = 0
         total_workers = 2
 
     else:
         base_time = 60
-        total_workers = 5
+        total_workers = max_workers
 
     topo, workers, time = [], [], 0
     for v in edges:

@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2018 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2018 - Day 3, Task 1.
+
+URL: https://adventofcode.com/2018/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2018 ; day=3 ; task=1)
 """
 
 import itertools
@@ -8,6 +11,13 @@ import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads a sequence of rectangle descriptions from standard input and prints the number of grid
+    cells that are covered by more than one rectangle.
+    """
+    target_num_of_overlaps = 2
+
     max_x, max_y = 0, 0
     rectangles = []
     for line in sys.stdin:
@@ -21,11 +31,9 @@ def main() -> None:
     grid = [[0] * max_y for _ in range(max_x)]
     ans = 0
     for rectangle in rectangles:
-        for i, j in itertools.product(
-            range(rectangle[0][0], rectangle[1][0]), range(rectangle[0][1], rectangle[1][1])
-        ):
+        for i, j in itertools.product(range(rectangle[0][0], rectangle[1][0]), range(rectangle[0][1], rectangle[1][1])):
             grid[i][j] += 1
-            ans += grid[i][j] == 2
+            ans += grid[i][j] == target_num_of_overlaps
 
     print(ans)
 

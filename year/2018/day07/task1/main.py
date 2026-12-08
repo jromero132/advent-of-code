@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2018 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2018 - Day 7, Task 1.
+
+URL: https://adventofcode.com/2018/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2018 ; day=7 ; task=1)
 """
 
 import heapq
@@ -9,6 +12,11 @@ from collections import defaultdict
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads a list of dependency rules from standard input and prints the order in which tasks
+    should be completed.
+    """
     edges, in_degree = defaultdict(list), defaultdict(int)
     for line in sys.stdin:
         parts = line.split()

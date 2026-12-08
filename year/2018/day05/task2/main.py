@@ -1,14 +1,16 @@
-"""
+# Copyright (c) 2018 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2018 - Day 5, Task 2.
+
+URL: https://adventofcode.com/2018/day/5
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2018 ; day=5 ; task=2)
 """
 
 import sys
 
 
 def get_measure_of_reaction(polymer: str) -> int:
-    """
-    Calculate the measure of a polymer reaction by removing the reactive units.
+    """Calculate the measure of a polymer reaction by removing the reactive units.
 
     This function processes the polymer string and returns the length of the remaining units after
     all possible reactions.
@@ -18,15 +20,16 @@ def get_measure_of_reaction(polymer: str) -> int:
 
     Returns:
         int: The length of the polymer after all reactions have been completed.
-
     """
+    offset_between_upper_and_lower = ord("a") - ord("A")  # "a" - "A" = 32
+
     stack, idx = [], 0
     while idx < len(polymer):
         # Check if there are units to react at the left and they can react, since A...Z => 65...90
         # and a...z => 97...122 so 'A' - 'a' = -32 and 'a' - 'A' = 32 and so on.
         # The units are stored in a stack so I can easily access them from the latest to the newest
         # stored, i.e. from right to left.
-        if stack and abs(ord(stack[-1]) - ord(polymer[idx])) == 32:
+        if stack and abs(ord(stack[-1]) - ord(polymer[idx])) == offset_between_upper_and_lower:
             stack.pop()
 
         else:
@@ -37,6 +40,11 @@ def get_measure_of_reaction(polymer: str) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads a polymer string from standard input and prints the length of the shortest polymer
+    that can be produced by removing all units of exactly one type and fully reacting the result.
+    """
     line = sys.stdin.readline().strip()
     checked = [False] * len(line)
     ans = len(line)

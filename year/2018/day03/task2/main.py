@@ -1,17 +1,17 @@
-"""
+# Copyright (c) 2018 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2018 - Day 3, Task 2.
+
+URL: https://adventofcode.com/2018/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2018 ; day=3 ; task=2)
 """
 
 import itertools
 import sys
 
 
-def no_overlaps(
-    grid: list[list[int]], rectangle: tuple[tuple[int, int], tuple[int, int], int]
-) -> bool:
-    """
-    Check if a rectangle does not overlap with any other rectangle in the grid.
+def no_overlaps(grid: list[list[int]], rectangle: tuple[tuple[int, int], tuple[int, int], int]) -> bool:
+    """Check if a rectangle does not overlap with any other rectangle in the grid.
 
     This function determines whether all cells within the specified rectangle in the grid are not
     occupied by any other rectangle (indicated by a value of 1). It returns True if there are no
@@ -36,6 +36,11 @@ def no_overlaps(
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reads a sequence of rectangle descriptions from standard input and prints the ID of the
+    rectangle that does not overlap with any other rectangle.
+    """
     max_x, max_y = 0, 0
     rectangles = []
     for line in sys.stdin:
@@ -49,9 +54,7 @@ def main() -> None:
 
     grid = [[0] * max_y for _ in range(max_x)]
     for rectangle in rectangles:
-        for i, j in itertools.product(
-            range(rectangle[0][0], rectangle[1][0]), range(rectangle[0][1], rectangle[1][1])
-        ):
+        for i, j in itertools.product(range(rectangle[0][0], rectangle[1][0]), range(rectangle[0][1], rectangle[1][1])):
             grid[i][j] += 1
 
     for rectangle in rectangles:
