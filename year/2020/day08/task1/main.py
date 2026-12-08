@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 8, Task 1.
+
+URL: https://adventofcode.com/2020/day/8
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=8 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Run the boot program until an instruction repeats and print the accumulator.
+    """
     operations = [line.strip().split() for line in sys.stdin]
     checked = [False] * len(operations)
     accumulator, i = 0, 0

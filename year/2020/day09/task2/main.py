@@ -1,16 +1,26 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 9, Task 2.
+
+URL: https://adventofcode.com/2020/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=9 ; task=2)
 """
 
 import sys
 from collections import defaultdict
 
+MAX_SAMPLE_NUMBERS = 20
+MIN_RANGE_SPAN = 2
+
 
 def main() -> None:
+    """Main entry point.
+
+    Find a contiguous range summing to the invalid number and print its weakness.
+    """
     nums = [int(x) for x in sys.stdin.read().strip().split("\n")]
     valid = defaultdict(int)
-    preamble = 5 if len(nums) <= 20 else 25
+    preamble = 5 if len(nums) <= MAX_SAMPLE_NUMBERS else 25
     for i in range(preamble):
         for j in range(i + 1, preamble):
             valid[nums[i] + nums[j]] += 1
@@ -24,19 +34,19 @@ def main() -> None:
             valid[nums[i - preamble] + nums[j]] -= 1
             valid[nums[i] + nums[j]] += 1
 
-    l, r, cur = 0, 0, 0
+    left, right, cur = 0, 0, 0
     while True:
-        while cur + nums[r] > target:
-            if l < r:
-                cur -= nums[l]
+        while cur + nums[right] > target:
+            if left < right:
+                cur -= nums[left]
             else:
-                r += 1
-            l += 1
+                right += 1
+            left += 1
 
-        cur += nums[r]
-        r += 1
-        if cur == target and r - l >= 2:
-            print(min(nums[l:r]) + max(nums[l:r]))
+        cur += nums[right]
+        right += 1
+        if cur == target and right - left >= MIN_RANGE_SPAN:
+            print(min(nums[left:right]) + max(nums[left:right]))
             break
 
 

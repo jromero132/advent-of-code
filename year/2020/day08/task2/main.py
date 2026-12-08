@@ -1,23 +1,26 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 8, Task 2.
+
+URL: https://adventofcode.com/2020/day/8
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=8 ; task=2)
 """
 
 import sys
 
 
 def run_successfully(operations: list[tuple[str, str]]) -> tuple[int, bool]:
-    """
-    Simulate running a sequence of operations, tracking the accumulator and detecting infinite loops.
+    """Run operations while tracking the accumulator and detecting repeated instructions.
 
     It attempts to run through all operations, stopping if an instruction is revisited.
 
     Args:
-        operations (list[tuple[str, str]]): A list of tuples containing operation type and argument.
+        operations (list[tuple[str, str]]): A list of tuples containing operation type and
+            argument.
 
     Returns:
-        tuple[int, bool]: A tuple containing the final accumulator value and a boolean indicating whether all operations
-            were executed.
+        tuple[int, bool]: A tuple containing the final accumulator value and a boolean indicating
+            whether all operations were executed.
 
     """
     checked = [False] * len(operations)
@@ -40,6 +43,10 @@ def run_successfully(operations: list[tuple[str, str]]) -> tuple[int, bool]:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Repair one jump or no-operation instruction so the program terminates.
+    """
     operations = [line.strip().split() for line in sys.stdin]
     operations = [(op, int(arg)) for op, arg in operations]
     for i in range(len(operations)):

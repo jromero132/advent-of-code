@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 2, Task 2.
+
+URL: https://adventofcode.com/2020/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=2 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count passwords with the required character at exactly one policy position.
+    """
     ans = 0
     for line in sys.stdin:
         line_parts = line.split()

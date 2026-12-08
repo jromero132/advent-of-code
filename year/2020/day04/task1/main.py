@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 4, Task 1.
+
+URL: https://adventofcode.com/2020/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=4 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count passports containing all required fields.
+    """
     required_keys = {"byr", "iyr", "eyr", "hgt", "hcl", "ecl", "pid"}
     valid = 0
     keys = set()

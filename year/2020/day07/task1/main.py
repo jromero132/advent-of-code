@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 7, Task 1.
+
+URL: https://adventofcode.com/2020/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=7 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count bag colors that can eventually contain a shiny gold bag.
+    """
     graph = {}
     for bag in sys.stdin:  # parse
         bag_color, content = bag.strip().split("contain")
@@ -27,9 +34,7 @@ def main() -> None:
     def is_bag_valid(bag: str) -> int:
         # Check if any of the inner bags is either a 'shiny gold' or can carry a 'shiny gold' bag.
         if bag not in memo:
-            memo[bag] = any(
-                inner_bag == "shiny gold" or is_bag_valid(inner_bag) for inner_bag in graph[bag]
-            )
+            memo[bag] = any(inner_bag == "shiny gold" or is_bag_valid(inner_bag) for inner_bag in graph[bag])
         return memo[bag]
 
     print(sum(is_bag_valid(bag) for bag in graph))

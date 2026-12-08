@@ -1,16 +1,25 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 9, Task 1.
+
+URL: https://adventofcode.com/2020/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=9 ; task=1)
 """
 
 import sys
 from collections import defaultdict
 
+MAX_SAMPLE_NUMBERS = 20
+
 
 def main() -> None:
+    """Main entry point.
+
+    Find the first number that is not the sum of two values in its preamble.
+    """
     nums = [int(x) for x in sys.stdin.read().strip().split("\n")]
     valid = defaultdict(int)
-    preamble = 5 if len(nums) <= 20 else 25
+    preamble = 5 if len(nums) <= MAX_SAMPLE_NUMBERS else 25
     for i in range(preamble):
         for j in range(i + 1, preamble):
             valid[nums[i] + nums[j]] += 1

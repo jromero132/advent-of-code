@@ -1,14 +1,16 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 5, Task 1.
+
+URL: https://adventofcode.com/2020/day/5
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=5 ; task=1)
 """
 
 import sys
 
 
 def decode(s: str) -> int:
-    """
-    Convert a binary space partitioning string into a binary integer representation.
+    """Convert a binary space partitioning string into a binary integer representation.
 
     This function interprets the characters in the string, where 'B' and 'R' are treated as binary
     '1' and all other characters as binary '0'. The resulting binary string is then converted to an
@@ -25,6 +27,10 @@ def decode(s: str) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Decode boarding passes and print the highest seat ID.
+    """
     ans = 0
     for bp in (line.strip() for line in sys.stdin):
         ans = max(ans, decode(bp[:7]) * 8 + decode(bp[7:]))

@@ -1,0 +1,4 @@
+acc -2
+nop +2
+jmp -2
+acc +9

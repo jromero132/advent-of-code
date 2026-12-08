@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 7, Task 2.
+
+URL: https://adventofcode.com/2020/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=7 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count all bags required inside a shiny gold bag.
+    """
     graph = {}
     for bag in sys.stdin:  # parse
         bag_color, content = bag.strip().split("contain")

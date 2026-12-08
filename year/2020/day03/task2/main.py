@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 3, Task 2.
+
+URL: https://adventofcode.com/2020/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=3 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count trees for each specified slope and print the product.
+    """
     grid = [line.strip() for line in sys.stdin]
     slopes = [(1, 1), (1, 3), (1, 5), (1, 7), (2, 1)]
     ans = 1

@@ -1,24 +1,30 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 4, Task 2.
+
+URL: https://adventofcode.com/2020/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=4 ; task=2)
 """
 
 import re
 import sys
 
+PASSPORT_ID_LENGTH = 9
+
 
 def main() -> None:
+    """Main entry point.
+
+    Validate passport field values and count valid passports.
+    """
     required_keys = {  # required keys and validations
         "byr": lambda s: "1920" <= s <= "2002",
         "iyr": lambda s: "2010" <= s <= "2020",
         "eyr": lambda s: "2020" <= s <= "2030",
-        "hgt": lambda s: (
-            (s[-2:] == "cm" and "150" <= s[:-2] <= "193")
-            or (s[-2:] == "in" and "59" <= s[:-2] <= "76")
-        ),
+        "hgt": lambda s: (s[-2:] == "cm" and "150" <= s[:-2] <= "193") or (s[-2:] == "in" and "59" <= s[:-2] <= "76"),
         "hcl": lambda s: re.fullmatch(r"#[0-9a-f]{6}", s),
         "ecl": lambda s: s in ("amb", "blu", "brn", "gry", "grn", "hzl", "oth"),
-        "pid": lambda s: len(s) == 9 and s.isdigit(),
+        "pid": lambda s: len(s) == PASSPORT_ID_LENGTH and s.isdigit(),
     }
     valid = 0
     keys = set()

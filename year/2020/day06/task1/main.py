@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 6, Task 1.
+
+URL: https://adventofcode.com/2020/day/6
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=6 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Sum the numbers of questions answered yes by anyone in each group.
+    """
     groups = sys.stdin.read().split("\n\n")
     ans = 0
     for group in groups:

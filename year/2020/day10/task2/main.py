@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2020 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2020 - Day 10, Task 2.
+
+URL: https://adventofcode.com/2020/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2020 ; day=10 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count all valid arrangements of the input adapters.
+    """
     adapters = [0, *sorted(int(x) for x in sys.stdin.read().strip().split("\n"))]
     adapters.append(adapters[-1] + 3)
     dp = [0] * len(adapters)
