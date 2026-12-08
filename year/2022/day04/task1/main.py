@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 4, Task 1.
+
+URL: https://adventofcode.com/2022/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=4 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count assignment pairs where one range fully contains the other.
+    """
     ans = 0
     for s1, s2 in (line.split(",") for line in sys.stdin):
         r1 = [int(x) for x in s1.split("-")]

@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 5, Task 2.
+
+URL: https://adventofcode.com/2022/day/5
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=5 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Move crate groups while preserving their order and print the final top crates.
+    """
     input_parts = sys.stdin.read().split("\n\n")
     starting_stacks = input_parts[0].split("\n")
     size = len(starting_stacks[-1].split())  # get how many crates are there
@@ -28,9 +35,8 @@ def main() -> None:
         crates[to].extend(crates[from_][-cnt:])
         crates[from_] = crates[from_][:-cnt]
 
-    print(
-        "".join("" if len(crates[i]) == 0 else crates[i].pop() for i in range(len(crates)))
-    )  # get final state
+    # get final state
+    print("".join("" if len(crates[i]) == 0 else crates[i].pop() for i in range(len(crates))))
 
 
 if __name__ == "__main__":

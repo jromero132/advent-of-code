@@ -1,19 +1,23 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 13, Task 2.
+
+URL: https://adventofcode.com/2022/day/13
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=13 ; task=2)
 """
 
 import functools
 import sys
+from ast import literal_eval
 
 
 def compare(p1: list | int, p2: list | int) -> int:
-    """
-    Compare two elements, which can be either integers or lists, for ordering.
+    """Compare two elements, which can be either integers or lists, for ordering.
 
-    This function recursively compares two inputs, returning an integer that indicates their relative order. It handles
-    comparisons between integers and lists, allowing for nested structures, and determines whether the first input is
-    less than, greater than, or equal to the second.
+    This function recursively compares two inputs, returning an integer that indicates their
+    relative order. It handles comparisons between integers and lists, allowing for nested
+    structures, and determines whether the first input is less than, greater than, or equal to the
+    second.
 
     Args:
         p1 (list | int): The first element to compare, which can be an integer or a list.
@@ -46,9 +50,13 @@ def compare(p1: list | int, p2: list | int) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Sort the packets with divider packets and print the decoder key.
+    """
     data = sys.stdin.read().strip().split("\n\n")
     p1, p2 = [[2]], [[6]]
-    packets = [eval(x) for pair in data for x in pair.split("\n")] + [p1, p2]
+    packets = [literal_eval(x) for pair in data for x in pair.split("\n")] + [p1, p2]
     packets = sorted(packets, key=functools.cmp_to_key(compare))
     print((packets.index(p1) + 1) * (packets.index(p2) + 1))
 

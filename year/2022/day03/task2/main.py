@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 3, Task 2.
+
+URL: https://adventofcode.com/2022/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=3 ; task=2)
 """
 
 import string
@@ -8,6 +11,10 @@ import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the shared badge for each elf group and sum badge priorities.
+    """
     ans = 0
     repeated_elements = set(string.ascii_letters)
     for i, rucksack in enumerate(sys.stdin, start=1):

@@ -1,0 +1,12 @@
+$ cd /
+$ ls
+dir a
+dir b
+35000000 root.dat
+$ cd a
+$ ls
+4000000 a.dat
+$ cd /
+$ cd b
+$ ls
+6000000 b.dat

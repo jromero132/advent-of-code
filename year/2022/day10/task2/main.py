@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 10, Task 2.
+
+URL: https://adventofcode.com/2022/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=10 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Simulate the CRT beam and display the pixels drawn by the CPU program.
+    """
     cycles = {  # amount of cycles for each command.
         "noop": 1,
         "addx": 2,

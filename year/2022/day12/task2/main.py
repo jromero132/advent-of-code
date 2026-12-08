@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 12, Task 2.
+
+URL: https://adventofcode.com/2022/day/12
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=12 ; task=2)
 """
 
 import itertools
@@ -8,6 +11,10 @@ import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the shortest permitted climb from any lowest-elevation starting point.
+    """
     rs, cs = -1, -1
     re, ce = -1, -1
     lines = sys.stdin.read().splitlines()
@@ -38,12 +45,7 @@ def main() -> None:
         rs, cs = q[i]
         for mr, mc in moves:
             nr, nc = rs + mr, cs + mc
-            if (
-                0 <= nr < n
-                and 0 <= nc < m
-                and steps[nr][nc] == -1
-                and ord(lines[rs][cs]) + 1 >= ord(lines[nr][nc])
-            ):
+            if 0 <= nr < n and 0 <= nc < m and steps[nr][nc] == -1 and ord(lines[rs][cs]) + 1 >= ord(lines[nr][nc]):
                 steps[nr][nc] = steps[rs][cs] + 1
                 q.append((nr, nc))
         i += 1

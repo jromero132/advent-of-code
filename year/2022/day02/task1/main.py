@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 2, Task 1.
+
+URL: https://adventofcode.com/2022/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=2 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Score the rock-paper-scissors strategy using the listed moves.
+    """
     ans = 0
     for line in sys.stdin:
         p1 = ord(line[0]) - ord("A")  # 0=rock ; 1=paper ; 2=scissors

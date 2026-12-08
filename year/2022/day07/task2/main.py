@@ -1,36 +1,40 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 7, Task 2.
+
+URL: https://adventofcode.com/2022/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=7 ; task=2)
 """
 
 import sys
-from typing import Union
 
 
 class Dir:
-    """
-    Represent a directory in a file system.
+    """Represent a directory in a file system.
 
-    This class serves as a helper to model a directory, including its name, parent directory, subdirectories, and files.
-    It also holds a placeholder for the directory's size, which can be calculated based on its contents.
+    This class serves as a helper to model a directory, including its name, parent directory,
+    subdirectories, and files. It also holds a placeholder for the directory's size, which can be
+    calculated based on its contents.
 
     Attributes:
         subdirs (dict): A dictionary mapping subdirectory names to their corresponding Dir objects.
         files (list): A list of files contained in the directory.
-        size (int | None): The size of the directory, which will be calculated based on its contents.
+        size (int | None): The size of the directory, which will be calculated based on its
+            contents.
 
     """
 
-    def __init__(self, name: str, parent: Union["Dir", None] = None) -> None:
-        """
-        Initialize a new directory instance.
+    def __init__(self, name: str, parent: Dir | None = None) -> None:
+        """Initialize a new directory instance.
 
-        This constructor sets up a directory with a specified name and an optional parent directory. It also initializes
-        empty collections for subdirectories and files, and sets the size attribute to None until it is calculated.
+        This constructor sets up a directory with a specified name and an optional parent
+        directory. It also initializes empty collections for subdirectories and files, and sets the
+        size attribute to None until it is calculated.
 
         Args:
             name (str): The name of the directory.
-            parent (Dir | None, optional): The parent directory of this directory. Defaults to None.
+            parent (Dir | None, optional): The parent directory of this directory. Defaults to
+                None.
 
         """
         self.name = name
@@ -41,11 +45,11 @@ class Dir:
 
 
 def update_size(cwd: Dir) -> None:  # update directory size
-    """
-    Update the size of a directory by calculating the total size of its contents.
+    """Update the size of a directory by calculating the total size of its contents.
 
-    This function recursively computes the size of a directory, including the sizes of all its subdirectories and files.
-    It sets the size attribute of the directory to the sum of its own files and the sizes of its subdirectories.
+    This function recursively computes the size of a directory, including the sizes of all its
+    subdirectories and files. It sets the size attribute of the directory to the sum of its own
+    files and the sizes of its subdirectories.
 
     Args:
         cwd (Dir): The directory object whose size is to be updated.
@@ -63,12 +67,12 @@ def update_size(cwd: Dir) -> None:  # update directory size
 # get the directory with the smallest size such that after delete it,
 # 0the amount of free space is greater than the required space
 def get_directory_to_delete(cwd: Dir, free_space: int, required_space: int) -> Dir:
-    """
-    Find the smallest directory that can be deleted to free up enough space.
+    """Find the smallest directory that can be deleted to free up enough space.
 
-    This function recursively searches through a directory and its subdirectories to identify the smallest directory
-    that, when deleted, will provide sufficient free space. It compares the sizes of directories to determine which one
-    meets the required space criteria while minimizing the size of the deleted directory.
+    This function recursively searches through a directory and its subdirectories to identify the
+    smallest directory that, when deleted, will provide sufficient free space. It compares the
+    sizes of directories to determine which one meets the required space criteria while minimizing
+    the size of the deleted directory.
 
     Args:
         cwd (Dir): The current directory object to search within.
@@ -89,6 +93,10 @@ def get_directory_to_delete(cwd: Dir, free_space: int, required_space: int) -> D
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the smallest directory whose deletion provides enough free space.
+    """
     dir_tree = Dir("/")  # root dir
     cwd = dir_tree
     for cmd_line in sys.stdin:

@@ -1,36 +1,40 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 7, Task 1.
+
+URL: https://adventofcode.com/2022/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=7 ; task=1)
 """
 
 import sys
-from typing import Union
 
 
 class Dir:
-    """
-    Represent a directory in a file system.
+    """Represent a directory in a file system.
 
-    This class serves as a helper to model a directory, including its name, parent directory, subdirectories, and files.
-    It also holds a placeholder for the directory's size, which can be calculated based on its contents.
+    This class serves as a helper to model a directory, including its name, parent directory,
+    subdirectories, and files. It also holds a placeholder for the directory's size, which can be
+    calculated based on its contents.
 
     Attributes:
         subdirs (dict): A dictionary mapping subdirectory names to their corresponding Dir objects.
         files (list): A list of files contained in the directory.
-        size (int | None): The size of the directory, which will be calculated based on its contents.
+        size (int | None): The size of the directory, which will be calculated based on its
+            contents.
 
     """
 
-    def __init__(self, name: str, parent: Union["Dir", None] = None) -> None:
-        """
-        Initialize a new directory instance.
+    def __init__(self, name: str, parent: Dir | None = None) -> None:
+        """Initialize a new directory instance.
 
-        This constructor sets up a directory with a specified name and an optional parent directory. It also initializes
-        empty collections for subdirectories and files, and sets the size attribute to None until it is calculated.
+        This constructor sets up a directory with a specified name and an optional parent
+        directory. It also initializes empty collections for subdirectories and files, and sets the
+        size attribute to None until it is calculated.
 
         Args:
             name (str): The name of the directory.
-            parent (Dir | None, optional): The parent directory of this directory. Defaults to None.
+            parent (Dir | None, optional): The parent directory of this directory. Defaults to
+                None.
 
         """
         self.name = name
@@ -42,16 +46,16 @@ class Dir:
 
 # update directory size and get the sum of sizes of those with size at most threshold
 def get_size_sum(cwd: Dir, threshold: int = 100000) -> int:
-    """
-    Calculate the total size of files and directories that are below a specified size threshold.
+    """Calculate the total size of files and directories that are below a specified size threshold.
 
-    This function recursively computes the sizes of a directory and its subdirectories, summing the sizes of those that
-    do not exceed the given threshold. It updates the size of the current directory and returns the total size of all
-    directories that meet the size criteria.
+    This function recursively computes the sizes of a directory and its subdirectories, summing the
+    sizes of those that do not exceed the given threshold. It updates the size of the current
+    directory and returns the total size of all directories that meet the size criteria.
 
     Args:
         cwd (Dir): The current directory object containing files and subdirectories.
-        threshold (int, optional): The size threshold for including directories in the sum. Defaults to 100000.
+        threshold (int, optional): The size threshold for including directories in the sum.
+            Defaults to 100000.
 
     Returns:
         int: The total size of directories and files that are below the specified threshold.
@@ -70,6 +74,10 @@ def get_size_sum(cwd: Dir, threshold: int = 100000) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Reconstruct directory sizes and sum those below the size limit.
+    """
     dir_tree = Dir("/")  # root dir
     cwd = dir_tree
     for cmd_line in sys.stdin:

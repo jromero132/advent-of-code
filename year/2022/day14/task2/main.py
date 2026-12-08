@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 14, Task 2.
+
+URL: https://adventofcode.com/2022/day/14
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=14 ; task=2)
 """
 
 import sys
@@ -14,15 +17,15 @@ def set_rocks(
     p1: tuple[int, int],
     p2: tuple[int, int],
 ) -> None:
-    """
-    Set rocks in a grid based on two specified points.
+    """Set rocks in a grid based on two specified points.
 
-    This function updates a grid by marking the positions of rocks between two points, either horizontally or
-    vertically. It modifies the grid in place, setting the appropriate cells to indicate the presence of rocks.
+    This function updates a grid by marking the positions of rocks between two points, either
+    horizontally or vertically. It modifies the grid in place, setting the appropriate cells to
+    indicate the presence of rocks.
 
     Args:
-        grid (dict[tuple[int, int], SortedDict]): The grid where rocks will be set, represented as a dictionary of
-            coordinates.
+        grid (dict[tuple[int, int], SortedDict]): The grid where rocks will be set, represented as
+            a dictionary of coordinates.
         p1 (tuple[int, int]): The first point defining the rock placement.
         p2 (tuple[int, int]): The second point defining the rock placement.
 
@@ -37,19 +40,21 @@ def set_rocks(
 
 
 def fall(grid: dict[tuple[int, int], SortedDict], x: int, y: int) -> tuple[int, int] | None:
-    """
-    Determine the next position of falling sand in a grid.
+    """Determine the next position of falling sand in a grid.
 
-    This function checks the grid to find the next available position for sand falling from a specified coordinate. It
-    returns the new position if available, or None if the sand cannot fall further.
+    This function checks the grid to find the next available position for sand falling from a
+    specified coordinate. It returns the new position if available, or None if the sand cannot fall
+    further.
 
     Args:
-        grid (dict[tuple[int, int], SortedDict]): The grid representing the environment where the sand falls.
+        grid (dict[tuple[int, int], SortedDict]): The grid representing the environment where the
+            sand falls.
         x (int): The x-coordinate from which the sand is falling.
         y (int): The y-coordinate from which the sand is falling.
 
     Returns:
-        tuple[int, int] | None: The new position of the sand as a tuple of coordinates, or None if it cannot fall.
+        tuple[int, int] | None: The new position of the sand as a tuple of coordinates, or None if
+            it cannot fall.
 
     """
     d = grid[x]
@@ -61,14 +66,15 @@ def fall(grid: dict[tuple[int, int], SortedDict], x: int, y: int) -> tuple[int, 
 
 
 def lazy_floor(grid: dict[tuple[int, int]], built_floor: set[int], x: int, floor: int) -> None:
-    """
-    Add a floor to the grid at a specified x-coordinate if it has not been built yet.
+    """Add a floor to the grid at a specified x-coordinate if it has not been built yet.
 
-    This function updates the grid by marking a floor at the given x-coordinate and floor level, but only if the floor
-    has not already been built. It ensures that duplicate floors are not added for the same x-coordinate.
+    This function updates the grid by marking a floor at the given x-coordinate and floor level,
+    but only if the floor has not already been built. It ensures that duplicate floors are not
+    added for the same x-coordinate.
 
     Args:
-        grid (dict[tuple[int, int]]): The grid representing the environment where the floor is added.
+        grid (dict[tuple[int, int]]): The grid representing the environment where the floor is
+            added.
         built_floor (set[int]): A set of x-coordinates that have already had floors built.
         x (int): The x-coordinate where the floor is to be added.
         floor (int): The floor level to be marked in the grid.
@@ -80,10 +86,11 @@ def lazy_floor(grid: dict[tuple[int, int]], built_floor: set[int], x: int, floor
 
 
 def main() -> None:
-    paths = [
-        [[int(x) for x in point.split(",")] for point in path.strip().split(" -> ")]
-        for path in sys.stdin
-    ]
+    """Main entry point.
+
+    Simulate falling sand above the floor until the source is blocked.
+    """
+    paths = [[[int(x) for x in point.split(",")] for point in path.strip().split(" -> ")] for path in sys.stdin]
 
     sand_x, sand_y = 500, 0
     grid = defaultdict(SortedDict)

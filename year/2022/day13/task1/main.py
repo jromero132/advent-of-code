@@ -1,18 +1,22 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 13, Task 1.
+
+URL: https://adventofcode.com/2022/day/13
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=13 ; task=1)
 """
 
 import sys
+from ast import literal_eval
 
 
 def compare(p1: list | int, p2: list | int) -> int:
-    """
-    Compare two elements, which can be either integers or lists, for ordering.
+    """Compare two elements, which can be either integers or lists, for ordering.
 
-    This function recursively compares two inputs, returning an integer that indicates their relative order. It handles
-    comparisons between integers and lists, allowing for nested structures, and determines whether the first input is
-    less than, greater than, or equal to the second.
+    This function recursively compares two inputs, returning an integer that indicates their
+    relative order. It handles comparisons between integers and lists, allowing for nested
+    structures, and determines whether the first input is less than, greater than, or equal to the
+    second.
 
     Args:
         p1 (list | int): The first element to compare, which can be an integer or a list.
@@ -45,8 +49,12 @@ def compare(p1: list | int, p2: list | int) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compare nested packet pairs and sum the indices of correctly ordered pairs.
+    """
     data = sys.stdin.read().strip().split("\n\n")
-    packages = [[eval(x) for x in pair.split("\n")] for pair in data]
+    packages = [[literal_eval(x) for x in pair.split("\n")] for pair in data]
     print(sum(i for i, pair in enumerate(packages, 1) if compare(pair[0], pair[1]) == -1))
 
 

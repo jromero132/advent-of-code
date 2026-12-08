@@ -1,18 +1,22 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 8, Task 1.
+
+URL: https://adventofcode.com/2022/day/8
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=8 ; task=1)
 """
 
 import sys
 
 
-def main() -> None:
-    lines = sys.stdin.read().splitlines()
-    n, m = len(lines) - 1, len(lines[0]) - 1
-    visible = [  # [i][j] is True if the tree is visible, otherwise it is False
-        [i in (0, n) or j in (0, m) for j in range(len(lines[0]))] for i in range(len(lines))
-    ]
+def mark_horizontal_visibility(lines: list[str], visible: list[list[bool]]) -> None:
+    """Mark trees visible from either horizontal edge.
 
+    Args:
+        lines: The rows of tree heights.
+        visible: Visibility flags to update in place.
+    """
+    n, m = len(lines) - 1, len(lines[0]) - 1
     for i in range(1, n):  # run for rows
         greater = lines[i][0]
         for j in range(1, m):  # run from left to right
@@ -25,6 +29,17 @@ def main() -> None:
             if lines[i][j] > greater:
                 visible[i][j] = True
             greater = max(greater, lines[i][j])
+
+
+def main() -> None:
+    """Main entry point.
+
+    Count trees visible from outside the height grid.
+    """
+    lines = sys.stdin.read().splitlines()
+    n, m = len(lines) - 1, len(lines[0]) - 1
+    visible = [[i in (0, n) or j in (0, m) for j in range(len(lines[0]))] for i in range(len(lines))]
+    mark_horizontal_visibility(lines, visible)
 
     for j in range(1, m):  # run for columns
         greater = lines[0][j]

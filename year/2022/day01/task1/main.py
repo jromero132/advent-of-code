@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 1, Task 1.
+
+URL: https://adventofcode.com/2022/day/1
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=1 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Sum each elf's calorie inventory and print the largest total.
+    """
     data = [0]
     for line in sys.stdin:
         if line == "\n":

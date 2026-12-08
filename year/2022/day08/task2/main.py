@@ -1,30 +1,33 @@
-"""
+# Copyright (c) 2022 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2022 - Day 8, Task 2.
+
+URL: https://adventofcode.com/2022/day/8
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2022 ; day=8 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute scenic viewing distances and print the highest scenic score.
+    """
     lines = sys.stdin.read().splitlines()
     n, m = len(lines) - 1, len(lines[0]) - 1
-    dp1 = [
-        [0] * len(lines[0]) for _ in range(len(lines))
-    ]  # how many trees to the left can tree [i][j] see
-    dp2 = [
-        [0] * len(lines[0]) for _ in range(len(lines))
-    ]  # how many trees to the right can tree [i][j] see
-    dp3 = [
-        [0] * len(lines[0]) for _ in range(len(lines))
-    ]  # how many trees to the bottom can tree [i][j] see
-    dp4 = [
-        [0] * len(lines[0]) for _ in range(len(lines))
-    ]  # how many trees to the top can tree [i][j] see
+    # how many trees to the left can tree [i][j] see
+    dp1 = [[0] * len(lines[0]) for _ in range(len(lines))]
+    # how many trees to the right can tree [i][j] see
+    dp2 = [[0] * len(lines[0]) for _ in range(len(lines))]
+    # how many trees to the bottom can tree [i][j] see
+    dp3 = [[0] * len(lines[0]) for _ in range(len(lines))]
+    # how many trees to the top can tree [i][j] see
+    dp4 = [[0] * len(lines[0]) for _ in range(len(lines))]
 
     for i in range(1, n):  # run for rows
         stack1, stack2 = [0], [n]
-        for j, k in zip(range(1, m), range(m - 1, 0, -1)):
+        for j, k in zip(range(1, m), range(m - 1, 0, -1), strict=False):
             while stack1 and lines[i][stack1[-1]] < lines[i][j]:  # run from left to right
                 stack1.pop()
 
@@ -39,7 +42,7 @@ def main() -> None:
 
     for i in range(1, m):  # run for columns
         stack1, stack2 = [0], [m]
-        for j, k in zip(range(1, n), range(n - 1, 0, -1)):
+        for j, k in zip(range(1, n), range(n - 1, 0, -1), strict=False):
             while stack1 and lines[stack1[-1]][i] < lines[j][i]:  # run from top to bottom
                 stack1.pop()
 
@@ -53,11 +56,7 @@ def main() -> None:
             stack2.append(k)
 
     print(
-        max(
-            dp1[i][j] * dp2[i][j] * dp3[i][j] * dp4[i][j]
-            for i in range(len(dp1))
-            for j in range(len(dp1[0]))
-        ),
+        max(dp1[i][j] * dp2[i][j] * dp3[i][j] * dp4[i][j] for i in range(len(dp1)) for j in range(len(dp1[0]))),
     )
 
 
