@@ -1,14 +1,16 @@
-"""
+# Copyright (c) 2019 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2019 - Day 4, Task 1.
+
+URL: https://adventofcode.com/2019/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2019 ; day=4 ; task=1)
 """
 
 import sys
 
 
 def is_valid_password(password: str) -> bool:
-    """
-    Check if a password is valid based on specific criteria.
+    """Check if a password is valid based on specific criteria.
 
     This function determines the validity of a password by ensuring it is non-decreasing and
     contains at least one pair of adjacent matching digits. It returns a boolean indicating whether
@@ -35,6 +37,10 @@ def is_valid_password(password: str) -> bool:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count passwords in the input range with nondecreasing digits and a repeated digit.
+    """
     lower_bound, upper_bound = (int(n) for n in sys.stdin.readline().split("-"))
     print(
         sum(

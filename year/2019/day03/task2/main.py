@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2019 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2019 - Day 3, Task 2.
+
+URL: https://adventofcode.com/2019/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2019 ; day=3 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the wire intersection reached in the fewest combined steps.
+    """
     dirs = {
         "R": (1, 0),
         "D": (0, -1),

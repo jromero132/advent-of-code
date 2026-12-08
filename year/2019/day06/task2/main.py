@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2019 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2019 - Day 6, Task 2.
+
+URL: https://adventofcode.com/2019/day/6
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2019 ; day=6 ; task=2)
 """
 
 import sys
@@ -8,6 +11,10 @@ from collections import defaultdict
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the minimum orbital transfers between the objects orbited by YOU and SAN.
+    """
     edges_lst = [[x.strip() for x in line.split(")")] for line in sys.stdin]
     edges = defaultdict(list)
     for v, w in edges_lst:

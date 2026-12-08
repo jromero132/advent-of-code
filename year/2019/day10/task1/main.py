@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2019 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2019 - Day 10, Task 1.
+
+URL: https://adventofcode.com/2019/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2019 ; day=10 ; task=1)
 """
 
 import math
@@ -8,9 +11,11 @@ import sys
 
 
 def main() -> None:
-    asteroids = [
-        (j, i) for i, line in enumerate(sys.stdin) for j, c in enumerate(line.strip()) if c == "#"
-    ]
+    """Main entry point.
+
+    Count visible asteroids from each location and print the maximum.
+    """
+    asteroids = [(j, i) for i, line in enumerate(sys.stdin) for j, c in enumerate(line.strip()) if c == "#"]
     best = 0
     for i, (x1, y1) in enumerate(asteroids):
         sight = set()
