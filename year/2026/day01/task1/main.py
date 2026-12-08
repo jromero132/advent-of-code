@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2026 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2026 - Day 1, Task 1.
+
+URL: https://adventofcode.com/2026/day/1
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2026 ; day=1 ; task=1)
 """
 
 import math
@@ -9,6 +12,10 @@ from collections import defaultdict
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count item IDs and multiply the three most frequent IDs.
+    """
     register = defaultdict(int)
     for line in sys.stdin:
         register[line.strip()] += 1

@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2026 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2026 - Day 2, Task 1.
+
+URL: https://adventofcode.com/2026/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2026 ; day=2 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Follow the color cycle and sum the required forward movement distances.
+    """
     pattern = {"r": 0, "o": 1, "y": 2, "g": 3, "b": 4, "v": 5}
 
     program = sys.stdin.read().strip()

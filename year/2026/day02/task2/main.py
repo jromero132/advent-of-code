@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2026 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2026 - Day 2, Task 2.
+
+URL: https://adventofcode.com/2026/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2026 ; day=2 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count color occurrences and compute the movement total for the reordered cycle.
+    """
     pattern = "rvbgyo"
 
     program = sys.stdin.read().strip()
