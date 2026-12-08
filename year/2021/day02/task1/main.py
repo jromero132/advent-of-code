@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2021 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2021 - Day 2, Task 1.
+
+URL: https://adventofcode.com/2021/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2021 ; day=2 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Apply movement instructions and print horizontal position times depth.
+    """
     horizontal, depth = 0, 0
     for line in sys.stdin:
         move, steps = line.split()

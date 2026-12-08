@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2021 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2021 - Day 10, Task 2.
+
+URL: https://adventofcode.com/2021/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2021 ; day=10 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Score incomplete bracket lines and print the median completion score.
+    """
     char_value = {
         ")": 1,
         "]": 2,

@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2021 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2021 - Day 2, Task 2.
+
+URL: https://adventofcode.com/2021/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2021 ; day=2 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Track submarine aim while applying movement instructions and print the result.
+    """
     horizontal, depth, aim = 0, 0, 0
     for line in sys.stdin:
         move, steps = line.split()

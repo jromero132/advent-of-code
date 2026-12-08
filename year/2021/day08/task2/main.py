@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2021 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2021 - Day 8, Task 2.
+
+URL: https://adventofcode.com/2021/day/8
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2021 ; day=8 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Decode each display's wiring and sum the resulting output values.
+    """
     # a -> len(2), len(3)
     # b -> (after f) -> len(4)
     # c -> len(6) each other -> len(2)
@@ -18,7 +25,7 @@ def main() -> None:
     for info in sys.stdin:
         segments_c = [None] * 7
         signal_patterns, output = info.strip().split(" | ")
-        signal_patterns = sorted((set(s) for s in signal_patterns.split()), key=lambda s: len(s))
+        signal_patterns = sorted((set(s) for s in signal_patterns.split()), key=len)
 
         # find top segment - difference between 1 and 7
         c = next(iter(signal_patterns[1] - signal_patterns[0]))
@@ -65,9 +72,9 @@ def main() -> None:
         nums = [
             "".join(sorted(segments_c[:3] + segments_c[4:])),  # 0
             "".join(sorted(segments_c[2] + segments_c[5])),  # 1
-            "".join(sorted(segments_c[2:5] + [segments_c[0], segments_c[6]])),  # 2
+            "".join(sorted([*segments_c[2:5], segments_c[0], segments_c[6]])),  # 2
             "".join(sorted(segments_c[2:4] + segments_c[5:] + [segments_c[0]])),  # 3
-            "".join(sorted(segments_c[1:4] + [segments_c[5]])),  # 4
+            "".join(sorted([*segments_c[1:4], segments_c[5]])),  # 4
             "".join(sorted(segments_c[:2] + segments_c[5:] + [segments_c[3]])),  # 5
             "".join(sorted(segments_c[:2] + segments_c[3:])),  # 6
             "".join(sorted(segments_c[0] + segments_c[2] + segments_c[5])),  # 7

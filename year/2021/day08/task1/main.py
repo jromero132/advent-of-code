@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2021 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2021 - Day 8, Task 1.
+
+URL: https://adventofcode.com/2021/day/8
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2021 ; day=8 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count output digits with uniquely identifiable segment counts.
+    """
     ans = 0
     for info in sys.stdin:
         _, output = info.strip().split(" | ")

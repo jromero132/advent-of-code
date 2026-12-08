@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2021 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2021 - Day 1, Task 2.
+
+URL: https://adventofcode.com/2021/day/1
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2021 ; day=1 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count increases between consecutive three-measurement window sums.
+    """
     ans, prev, cur, window = 0, 0, 0, []
 
     for _ in range(3):

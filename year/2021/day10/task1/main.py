@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2021 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2021 - Day 10, Task 1.
+
+URL: https://adventofcode.com/2021/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2021 ; day=10 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the first invalid closing bracket in each corrupted line and sum its score.
+    """
     char_value = {
         ")": 3,
         "]": 57,

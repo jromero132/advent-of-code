@@ -1,15 +1,23 @@
-"""
+# Copyright (c) 2021 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2021 - Day 5, Task 1.
+
+URL: https://adventofcode.com/2021/day/5
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2021 ; day=5 ; task=1)
 """
 
 import sys
-from collections.abc import Generator
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
+
+
+MIN_OVERLAPPING_VENTS = 2
 
 
 def translate(lines: list[list[list[int]]]) -> tuple[int, int]:
-    """
-    Translate a list of vent lines into a list of dimensions by normalizing their coordinates.
+    """Translate a list of vent lines into a list of dimensions by normalizing their coordinates.
 
     This function takes a list of vent lines coordinates, calculates the minimum and maximum values
     for each dimension, and adjusts the coordinates to start from zero. It returns a list which is
@@ -40,13 +48,12 @@ def translate(lines: list[list[list[int]]]) -> tuple[int, int]:
                 point[i] -= min_vals[i]
 
     return (
-        ma - mi + 1 for ma, mi in zip(max_vals, min_vals)
+        ma - mi + 1 for ma, mi in zip(max_vals, min_vals, strict=False)
     )  # max x, y values so the box is (0, 0) x (x, y)
 
 
-def generate(v1: list[int], v2: list[int]) -> Generator[int, None, None]:
-    """
-    Generate a sequence of points between two given vent coordinates.
+def generate(v1: list[int], v2: list[int]) -> Generator[int]:
+    """Generate a sequence of points between two given vent coordinates.
 
     This function yields points starting from the first coordinate and incrementally moves towards
     the second coordinate. It continues to yield points until the two coordinates are equal,
@@ -70,9 +77,11 @@ def generate(v1: list[int], v2: list[int]) -> Generator[int, None, None]:
 
 
 def main() -> None:
-    lines = [
-        [[int(n) for n in point.split(",")] for point in line.split(" -> ")] for line in sys.stdin
-    ]
+    """Main entry point.
+
+    Count overlaps of horizontal and vertical vent segments.
+    """
+    lines = [[[int(n) for n in point.split(",")] for point in line.split(" -> ")] for line in sys.stdin]
     n, m = translate(lines)
     field = [[0] * m for _ in range(n)]
 
@@ -81,7 +90,7 @@ def main() -> None:
             for i, j in generate(v1, v2):
                 field[i][j] += 1
 
-    print(sum(cell >= 2 for row in field for cell in row))
+    print(sum(cell >= MIN_OVERLAPPING_VENTS for row in field for cell in row))
 
 
 if __name__ == "__main__":
