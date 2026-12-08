@@ -1,18 +1,20 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 2, Task 2.
+
+URL: https://adventofcode.com/2023/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=2 ; task=2)
 """
 
 import sys
 
 
 def solve(game: str) -> int:
-    """
-    Calculate the product of the maximum counts of revealed balls by color.
+    """Calculate the product of the maximum counts of revealed balls by color.
 
-    This function processes a game string to determine the maximum number of balls revealed for each
-    color (red, green, blue) and returns the product of these maximum counts. The game string is
-    formatted as "count color; ..." for each reveal.
+    This function processes a game string to determine the maximum number of balls revealed for
+    each color (red, green, blue) and returns the product of these maximum counts. The game string
+    is formatted as "count color; ..." for each reveal.
 
     Args:
         game (str): A string representing the game reveals, formatted as "count color; ...".
@@ -32,9 +34,13 @@ def solve(game: str) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find each game's minimum cube inventory and sum the resulting powers.
+    """
     ans = 0
     for line in sys.stdin:
-        game_id, game = line.split(":")
+        _game_id, game = line.split(":")
         ans += solve(game)
 
     print(ans)

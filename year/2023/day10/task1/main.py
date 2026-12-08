@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 10, Task 1.
+
+URL: https://adventofcode.com/2023/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=10 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Trace the pipe loop and print its greatest distance from the start.
+    """
     pipes = {
         "|": ((-1, 0), (1, 0)),
         "-": ((0, -1), (0, 1)),

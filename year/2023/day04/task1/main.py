@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 4, Task 1.
+
+URL: https://adventofcode.com/2023/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=4 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Score scratchcards by their matching numbers and sum the points.
+    """
     ans = 0
     for line in sys.stdin:
         _, card = line.split(":")

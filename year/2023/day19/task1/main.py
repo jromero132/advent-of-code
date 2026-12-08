@@ -1,12 +1,37 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 19, Task 1.
+
+URL: https://adventofcode.com/2023/day/19
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=19 ; task=1)
 """
 
 import sys
+from operator import gt, lt
+
+COMPARISONS = {"<": lt, ">": gt}
+
+
+def matches_rule(condition: str, part_values: dict[str, int]) -> bool:
+    """Evaluate a workflow comparison or its unconditional fallback.
+
+    Args:
+        condition: A rating comparison or the unconditional marker True.
+        part_values: The current part's rating values.
+
+    Returns:
+        Whether the part satisfies the workflow rule.
+    """
+    if condition == "True":
+        return True
+    return COMPARISONS[condition[1]](part_values[condition[0]], int(condition[2:]))
 
 
 def main() -> None:
+    """Main entry point.
+
+    Route each part through the workflows and sum accepted part ratings.
+    """
     workflows, parts = sys.stdin.read().strip().split("\n\n")
 
     workflow = {}
@@ -26,7 +51,7 @@ def main() -> None:
         while cur_workflow not in ("A", "R"):
             rules = workflow[cur_workflow]
             for cond, dest in rules:
-                if eval(cond, {}, part_vals):
+                if matches_rule(cond, part_vals):
                     cur_workflow = dest
                     break
 

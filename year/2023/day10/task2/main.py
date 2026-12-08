@@ -1,19 +1,28 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 10, Task 2.
+
+URL: https://adventofcode.com/2023/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=10 ; task=2)
 """
 
 import sys
 
 
 def polygon_area(vertices: list[list[int]]) -> float:  # shoelace theorem
+    """Calculate polygon area using the shoelace formula.
+
+    Args:
+        vertices: The polygon vertices in boundary order.
+
+    Returns:
+        The polygon's unsigned area.
+    """
     n = len(vertices)
     return (
         abs(
             sum(
-                vertices[i][0] * vertices[(i + 1) % n][1]
-                - vertices[(i + 1) % n][0] * vertices[i][1]
-                for i in range(n)
+                vertices[i][0] * vertices[(i + 1) % n][1] - vertices[(i + 1) % n][0] * vertices[i][1] for i in range(n)
             ),
         )
         / 2
@@ -21,10 +30,22 @@ def polygon_area(vertices: list[list[int]]) -> float:  # shoelace theorem
 
 
 def interior_points(points: list[list[int]]) -> int:  # Pick's theorem
+    """Count interior lattice points using Pick's theorem.
+
+    Args:
+        points: Consecutive unit-spaced vertices along the pipe loop.
+
+    Returns:
+        The number of lattice points inside the loop.
+    """
     return int(polygon_area(points) - len(points) / 2) + 1
 
 
 def main() -> None:
+    """Main entry point.
+
+    Trace the pipe polygon and count enclosed tiles.
+    """
     pipes = {
         "|": ((-1, 0), (1, 0)),
         "-": ((0, -1), (0, 1)),

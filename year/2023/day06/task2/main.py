@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 6, Task 2.
+
+URL: https://adventofcode.com/2023/day/6
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=6 ; task=2)
 """
 
 import sys
@@ -8,19 +11,19 @@ from math import ceil, floor, sqrt
 
 
 def get_quadratic_equation_solutions(time: int, distance: int) -> tuple[int, int] | None:
-    """
-    Calculate the solutions for a quadratic equation based on time and distance.
+    """Calculate the solutions for a quadratic equation based on time and distance.
 
-    This function determines the roots of a quadratic equation derived from the given time and distance. If the
-    discriminant is negative, it indicates no real solutions exist, and the function returns None.
+    This function determines the roots of a quadratic equation derived from the given time and
+    distance. If the discriminant is negative, it indicates no real solutions exist, and the
+    function returns None.
 
     Args:
         time (int): The time variable in the quadratic equation.
         distance (int): The distance variable in the quadratic equation.
 
     Returns:
-        tuple[int, int] | None: A tuple containing the two solutions if they exist, or None if there are no real
-            solutions.
+        tuple[int, int] | None: A tuple containing the two solutions if they exist, or None if
+            there are no real solutions.
 
     Raises:
         ValueError: If the inputs are not valid integers.
@@ -40,10 +43,14 @@ def get_quadratic_equation_solutions(time: int, distance: int) -> tuple[int, int
 
 
 def main() -> None:
+    """Main entry point.
+
+    Combine the race fields and count winning hold times for the resulting race.
+    """
     time, distance = sys.stdin.readlines()
     time, distance = int("".join(time.split()[1:])), int("".join(distance.split()[1:]))
     sol = get_quadratic_equation_solutions(time, distance)
-    print(sol[1] - sol[0] + 1)
+    print(max(0, sol[1] - sol[0] + 1) if sol is not None else 0)
 
 
 if __name__ == "__main__":

@@ -1,12 +1,25 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 7, Task 1.
+
+URL: https://adventofcode.com/2023/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=7 ; task=1)
 """
 
 import sys
 
+PAIR_SIZE = 2
+
 
 def get_card_value(card: str) -> int:
+    """Return the card's numeric value for hand tie-breaking.
+
+    Args:
+        card: A card symbol from the hand.
+
+    Returns:
+        The card's rank under this task's ordering.
+    """
     if card.isdigit():
         return int(card)
 
@@ -14,6 +27,14 @@ def get_card_value(card: str) -> int:
 
 
 def get_hand_evaluation(hand: str) -> int:
+    """Classify the hand from its card frequencies.
+
+    Args:
+        hand: The five-card hand to classify.
+
+    Returns:
+        An integer category ordered from weakest to strongest.
+    """
     card_dic = {}
     for card in hand:
         card_dic[card] = card_dic.get(card, 0) + 1
@@ -28,16 +49,20 @@ def get_hand_evaluation(hand: str) -> int:
             return 5
 
         case 3:  # Full house or three of a kind
-            return 4 if card_cnt[1] == 2 else 3
+            return 4 if card_cnt[1] == PAIR_SIZE else 3
 
         case 2:  # Two pair or one pair
-            return 2 if card_cnt[1] == 2 else 1
+            return 2 if card_cnt[1] == PAIR_SIZE else 1
 
         case _:
             return 0  # High card
 
 
 def main() -> None:
+    """Main entry point.
+
+    Rank camel-card hands and sum their rank-weighted bids.
+    """
     hands = [line.strip().split() for line in sys.stdin]
     hands_eval = [
         (

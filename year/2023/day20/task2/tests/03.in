@@ -1,0 +1,5 @@
+broadcaster -> a
+%a -> b
+%b -> c
+%c -> final
+&final -> rx

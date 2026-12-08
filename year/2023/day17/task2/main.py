@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 17, Task 2.
+
+URL: https://adventofcode.com/2023/day/17
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=17 ; task=2)
 """
 
 import heapq
@@ -14,6 +17,18 @@ def get_heat_loss(
     min_steps: int,
     max_steps: int,
 ) -> int:
+    """Find a minimum-heat route with constrained straight segments.
+
+    Args:
+        grid: Heat costs for entering each cell.
+        src: The starting coordinates.
+        dst: The destination coordinates.
+        min_steps: The minimum straight distance before turning.
+        max_steps: The maximum allowed straight distance.
+
+    Returns:
+        The route's heat cost, or -1 if no route exists.
+    """
     dirs = [(-1, 0), (0, 1), (1, 0), (0, -1)]
     queue = [(0, src, d) for d in dirs]
     visited = set()
@@ -33,9 +48,7 @@ def get_heat_loss(
             if old_dir[0] + dr != 0 and old_dir[1] + dc != 0:  # turning left or right
                 nr, nc = r + dr * (min_steps - 1), c + dc * (min_steps - 1)
                 if 0 <= nr < n and 0 <= nc < m:  # inside grid
-                    path_heat = heat + sum(
-                        grid[r + i * dr][c + i * dc] for i in range(1, min_steps)
-                    )
+                    path_heat = heat + sum(grid[r + i * dr][c + i * dc] for i in range(1, min_steps))
                     for _ in range(min_steps, max_steps + 1):
                         nr, nc = nr + dr, nc + dc
                         if nr in (-1, n) or nc in (-1, m):
@@ -48,6 +61,10 @@ def get_heat_loss(
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the minimum heat-loss path with the ultra-crucible's straight-run limits.
+    """
     grid = [[int(x) for x in line] for line in sys.stdin.read().strip().split("\n")]
     print(get_heat_loss(grid, (0, 0), (len(grid) - 1, len(grid[0]) - 1), 4, 10))
 

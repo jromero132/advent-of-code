@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 1, Task 2.
+
+URL: https://adventofcode.com/2023/day/1
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=1 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Include spelled-out digits when computing the calibration values.
+    """
     str_to_digit = {
         "one": "1",
         "two": "2",

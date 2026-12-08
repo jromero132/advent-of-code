@@ -1,14 +1,16 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 2, Task 1.
+
+URL: https://adventofcode.com/2023/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=2 ; task=1)
 """
 
 import sys
 
 
 def is_valid_game(game: str) -> bool:
-    """
-    Determine if the game reveals are valid based on ball counts.
+    """Determine if the game reveals are valid based on ball counts.
 
     This function checks if the number of balls revealed in each round of the game does not exceed
     the maximum allowed for each color. It processes the game string and returns True if all rounds
@@ -29,13 +31,17 @@ def is_valid_game(game: str) -> bool:
             cnt, color = ball_reveal.strip().split()
             cur_reveal_balls[color_id[color]] += int(cnt)
 
-        if any(max_balls < cur_balls for max_balls, cur_balls in zip(balls, cur_reveal_balls)):
+        if any(max_balls < cur_balls for max_balls, cur_balls in zip(balls, cur_reveal_balls, strict=False)):
             return False
 
     return True
 
 
 def main() -> None:
+    """Main entry point.
+
+    Sum game IDs whose cube draws fit within the available cube limits.
+    """
     ans = 0
     for line in sys.stdin:
         game_id, game = line.split(":")

@@ -1,12 +1,24 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 13, Task 2.
+
+URL: https://adventofcode.com/2023/day/13
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=13 ; task=2)
 """
 
 import sys
 
 
 def is_vertical_reflection(grid: list[str], column: int) -> int:
+    """Count mismatched cells across the candidate reflection boundary.
+
+    Args:
+        grid: The pattern rows.
+        column: The first column to the right of the candidate boundary.
+
+    Returns:
+        The number of mirrored cell pairs with different values.
+    """
     c1, c2 = column - 1, column
     cnt = 0
     while c1 >= 0 and c2 < len(grid[0]):
@@ -18,6 +30,15 @@ def is_vertical_reflection(grid: list[str], column: int) -> int:
 
 
 def is_horizontal_reflection(grid: list[str], row: int) -> int:
+    """Count mismatched cells across the candidate reflection boundary.
+
+    Args:
+        grid: The pattern rows.
+        row: The first row below the candidate boundary.
+
+    Returns:
+        The number of mirrored cell pairs with different values.
+    """
     r1, r2 = row - 1, row
     cnt = 0
     while r1 >= 0 and r2 < len(grid):
@@ -29,6 +50,10 @@ def is_horizontal_reflection(grid: list[str], row: int) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find reflection boundaries with exactly one mismatched cell and sum their scores.
+    """
     patterns = sys.stdin.read().strip().split("\n\n")
     cols, rows = 0, 0
     for pattern in patterns:

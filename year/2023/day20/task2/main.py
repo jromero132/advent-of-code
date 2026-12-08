@@ -1,12 +1,14 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 20, Task 2.
+
+URL: https://adventofcode.com/2023/day/20
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=20 ; task=2)
 """
 
 import sys
 from enum import Enum
 from math import lcm
-
 
 # Note: This approach assumes that there is only one module that outputs to
 # "rx" and it is a conjunction module. The module that outputs to "rx" is the
@@ -22,15 +24,28 @@ from math import lcm
 
 
 class ModuleState(Enum):
+    """Represent a flip-flop module's off or on state."""
+
     OFF = 0
     ON = 1
 
+
 class Pulse(Enum):
+    """Represent a low or high pulse in the module network."""
+
     LOW = 0
     HIGH = 1
 
+
 class Module:
-    def __init__(self, line: str):
+    """Store a pulse module's connections, state and remembered input pulses."""
+
+    def __init__(self, line: str) -> None:
+        """Parse a module definition and initialize its pulse-processing state.
+
+        Args:
+            line: The module name, type prefix and destination list.
+        """
         self.name, dest = line.strip("\n").split(" -> ")
         self.inp = {}  # input modules (name: Module)
         self.out = dest.split(", ") if dest else []
@@ -51,9 +66,17 @@ class Module:
                 self.memory = {}  # input_name: Pulse
 
 
-def main() -> None:
+def build_modules(lines: list[str]) -> tuple[dict[str, Module], str | None]:
+    """Connect the module network and initialize conjunction input memories.
+
+    Args:
+        lines: The module definitions from the puzzle input.
+
+    Returns:
+        The connected modules and the name of the module feeding rx.
+    """
     modules = {}
-    for line in sys.stdin:
+    for line in lines:
         m = Module(line.strip())
         modules[m.name] = m
 
@@ -79,7 +102,36 @@ def main() -> None:
                 m.memory[inp_name] = Pulse.LOW
 
     modules = {**modules, **end_modules}
-    cycles = {m: 0 for m in modules[target_module].inp}
+    return modules, target_module
+
+
+def get_output_pulse(module: Module, pulse: Pulse) -> Pulse | None:
+    """Update a module's state and determine its outgoing pulse.
+
+    Args:
+        module: The module receiving the pulse.
+        pulse: The received pulse level.
+
+    Returns:
+        The outgoing pulse, or None when a flip-flop ignores a high pulse.
+    """
+    if module.typ == "%" and pulse == Pulse.HIGH:
+        return None
+    if module.typ == "%":
+        pulse = Pulse.LOW if module.state == ModuleState.ON else Pulse.HIGH
+        module.state = ModuleState.ON if module.state == ModuleState.OFF else ModuleState.OFF
+    elif module.typ == "&":
+        pulse = Pulse.LOW if all(v == Pulse.HIGH for v in module.memory.values()) else Pulse.HIGH
+    return pulse
+
+
+def main() -> None:
+    """Main entry point.
+
+    Track upstream pulse cycles and compute when the receiver gets its target pulse.
+    """
+    modules, target_module = build_modules(list(sys.stdin))
+    cycles = dict.fromkeys(modules[target_module].inp, 0)
     n_cycles = 0
 
     while not all(cycles.values()):
@@ -89,20 +141,18 @@ def main() -> None:
         while queue:
             module, pulse = queue.pop(0)
 
-            if module.typ == "%" and pulse == Pulse.HIGH:
+            pulse = get_output_pulse(module, pulse)
+            if pulse is None:
                 continue
 
-            elif module.typ == "%":
-                pulse = Pulse.LOW if module.state == ModuleState.ON else Pulse.HIGH
-                module.state = ModuleState.ON if module.state == ModuleState.OFF else ModuleState.OFF
-
-            elif module.typ == "&":
-                pulse = Pulse.LOW if all(v == Pulse.HIGH for v in module.memory.values()) else Pulse.HIGH
-
-                if module.name == target_module and any(v == Pulse.HIGH for v in module.memory.values()):
-                    for m in module.memory:
-                        if module.memory[m] == Pulse.HIGH and cycles[m] == 0:
-                            cycles[m] = n_cycles
+            if (
+                module.typ == "&"
+                and module.name == target_module
+                and any(v == Pulse.HIGH for v in module.memory.values())
+            ):
+                for m in module.memory:
+                    if module.memory[m] == Pulse.HIGH and cycles[m] == 0:
+                        cycles[m] = n_cycles
 
             for m in module.out:
                 queue.append((m, pulse))

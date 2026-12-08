@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 11, Task 1.
+
+URL: https://adventofcode.com/2023/day/11
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=11 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Expand empty galaxy rows and columns and sum pairwise distances.
+    """
     galaxies = [[i, j] for i, line in enumerate(sys.stdin) for j, c in enumerate(line) if c == "#"]
 
     # Double the rows

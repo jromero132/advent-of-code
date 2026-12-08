@@ -1,10 +1,15 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 3, Task 2.
+
+URL: https://adventofcode.com/2023/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=3 ; task=2)
 """
 
 import sys
 from collections import defaultdict
+
+GEAR_PART_COUNT = 2
 
 
 def extract_number(row: str, start: int) -> tuple[int, int]:
@@ -16,6 +21,10 @@ def extract_number(row: str, start: int) -> tuple[int, int]:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find gears adjacent to exactly two numbers and sum their gear ratios.
+    """
     grid = [line.strip() for line in sys.stdin]
     gear = defaultdict(list)
     for i in range(len(grid)):
@@ -41,7 +50,7 @@ def main() -> None:
             else:
                 j += 1
 
-    print(sum(values[0] * values[1] for values in gear.values() if len(values) == 2))
+    print(sum(values[0] * values[1] for values in gear.values() if len(values) == GEAR_PART_COUNT))
 
 
 if __name__ == "__main__":

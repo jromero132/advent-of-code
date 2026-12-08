@@ -1,11 +1,12 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 21, Task 2.
+
+URL: https://adventofcode.com/2023/day/21
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=21 ; task=2)
 """
 
 import sys
-from collections import defaultdict
-
 
 # Note: This approach assumes that the pattern of new points reached continues
 # in a consistent manner, which is valid for the given puzzle input.
@@ -22,7 +23,7 @@ from collections import defaultdict
 # points reached after a large number of steps without simulating each step.
 
 # The formula used is:
-# total_points = a + b * x + (x * (x - 1) / 2) * (c - b)
+# Evaluate a + b * x + (x * (x - 1) / 2) * (c - b) to obtain the total point count.
 # where:
 # - a is the number of unique points reached in the first interval
 # - b is the increase in unique points reached in the second interval
@@ -35,7 +36,17 @@ from collections import defaultdict
 # one path, and an even number of steps through a different path.
 
 
+QUADRATIC_SAMPLE_COUNT = 3
+
+
+TARGET_STEPS = 26501365
+
+
 def main() -> None:
+    """Main entry point.
+
+    Extrapolate the reachable-plot count for the repeating infinite garden.
+    """
     sr, sc = 0, 0
     grid = []
     for r, line in enumerate(sys.stdin):
@@ -44,28 +55,33 @@ def main() -> None:
             if ch == "S":
                 sr, sc = r, c
 
-
-    TARGET_STEPS = 26501365
     grid_len = len(grid)  # 131
-    distance = defaultdict(set, {0: {(sr, sc)}})
+    # A reached plot can be revisited after two steps, unless the starting plot is isolated.
+    frontier = {(sr, sc)}
+    visited = set(frontier)
+    parity_counts = [1, 0]
     pts, steps = [], 0
-    while len(pts) < 3:
-        for r, c in distance[steps]:
+    while len(pts) < QUADRATIC_SAMPLE_COUNT:
+        next_frontier = set()
+        for r, c in frontier:
             for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
                 rr, cc = (r + dr) % grid_len, (c + dc) % grid_len
-                if grid[rr][cc] != "#":
-                    distance[steps + 1].add((r + dr, c + dc))
-
-        if (steps - (grid_len // 2) + 1) % grid_len == 0:
-            pts.append(len(distance[steps + 1]))
+                if grid[rr][cc] != "#" and (r + dr, c + dc) not in visited:
+                    next_frontier.add((r + dr, c + dc))
 
         steps += 1
+        frontier = next_frontier
+        visited.update(frontier)
+        parity_counts[steps % 2] += len(frontier)
+        if (steps - grid_len // 2) % grid_len == 0:
+            pts.append(parity_counts[steps % 2] if len(visited) > 1 else 0)
 
     a = pts[0]
     b = pts[1] - pts[0]
     c = pts[2] - pts[1]
     x = TARGET_STEPS // grid_len  # grid_len // 2 == TARGET_STEPS % grid_len
     print(a + b * x + x * (x - 1) // 2 * (c - b))
+
 
 if __name__ == "__main__":
     main()

@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 4, Task 2.
+
+URL: https://adventofcode.com/2023/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=4 ; task=2)
 """
 
 import sys
@@ -8,6 +11,10 @@ from collections import deque
 
 
 def main() -> None:
+    """Main entry point.
+
+    Propagate scratchcard copies according to their matches and count all cards.
+    """
     ans, accumulate = 0, deque([1])
     for line in sorted(sys.stdin):
         _, card = line.split(":")

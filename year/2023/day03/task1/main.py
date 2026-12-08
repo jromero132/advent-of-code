@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 3, Task 1.
+
+URL: https://adventofcode.com/2023/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=3 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find numbers adjacent to symbols and sum their values.
+    """
     grid = [line.strip() for line in sys.stdin]
     ans = 0
     for i in range(len(grid)):

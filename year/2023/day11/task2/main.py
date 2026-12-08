@@ -1,14 +1,23 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 11, Task 2.
+
+URL: https://adventofcode.com/2023/day/11
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=11 ; task=2)
 """
 
 import sys
 
+MAX_SAMPLE_GALAXIES = 10
+
 
 def main() -> None:
+    """Main entry point.
+
+    Apply the larger galaxy expansion factor and sum pairwise distances.
+    """
     galaxies = [[i, j] for i, line in enumerate(sys.stdin) for j, c in enumerate(line) if c == "#"]
-    expansion = (10 if len(galaxies) <= 10 else 1000000) - 1
+    expansion = (10 if len(galaxies) <= MAX_SAMPLE_GALAXIES else 1000000) - 1
 
     # Double the rows
     galaxies.sort()

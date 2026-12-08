@@ -1,0 +1,5 @@
+in{x<3:small,R}
+small{x>1:A,R}
+
+{x=1,m=1,a=1,s=1}
+{x=2,m=1,a=1,s=1}

@@ -1,12 +1,27 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 12, Task 2.
+
+URL: https://adventofcode.com/2023/day/12
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=12 ; task=2)
 """
 
 import sys
 
 
 def get_number_of_arrangements(s: list[str], i: int, sizes: list[int], j: int, memo: dict) -> int:
+    """Count valid spring completions from the current indices using memoization.
+
+    Args:
+        s: Mutable spring symbols; trial replacements are restored before returning.
+        i: The current spring index.
+        sizes: Required damaged-spring group lengths.
+        j: The next required group index.
+        memo: Cached arrangement counts for previously visited states.
+
+    Returns:
+        The number of completions matching all remaining groups.
+    """
     if i == len(s):
         return j == len(sizes)
 
@@ -46,6 +61,10 @@ def get_number_of_arrangements(s: list[str], i: int, sizes: list[int], j: int, m
 
 
 def main() -> None:
+    """Main entry point.
+
+    Unfold spring records and count their valid arrangements with memoization.
+    """
     ans = 0
     for line in sys.stdin:
         s, sizes = line.strip().split()

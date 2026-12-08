@@ -1,23 +1,24 @@
-"""
+# Copyright (c) 2023 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2023 - Day 5, Task 2.
+
+URL: https://adventofcode.com/2023/day/5
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2023 ; day=5 ; task=2)
 """
 
 import sys
 
 
 def get_interception(seg1: list[int], seg2: list[int]) -> list[list[int]]:
-    """
-    Calculate the interception segments between two integer segments.
+    """Calculate the interception segments between two integer segments.
 
     This function determines the overlapping segments between two given segments based on their
-    start and length values. It returns a list of segments that represent the areas of intersection.
-    If there is an interception, then the first item in the return list will be the actual
-    intersection, and if there are other items in the return list, they are the rest of the first
-    segment after intercepting it with the second segment. Take into account that the return values
-    are already mapped according to the provided map in the problem which is:
-        seg2[1] -> seg2[0]
-        seg2[1] + 1 -> seg2[0] + 1
+    start and length values. It returns a list of segments that represent the areas of
+    intersection. If there is an interception, then the first item in the return list will be the
+    actual intersection, and if there are other items in the return list, they are the rest of the
+    first segment after intercepting it with the second segment. Take into account that the return
+    values are already mapped according to the provided map in the problem which is:
+        seg2[1] -> seg2[0] seg2[1] + 1 -> seg2[0] + 1
         ...
         seg2[1] + seg2[2] - 1 -> seg2[0] + seg2[2] - 1
 
@@ -58,6 +59,10 @@ def get_interception(seg1: list[int], seg2: list[int]) -> list[list[int]]:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Map seed ranges through all stages and print the lowest reachable location.
+    """
     assert get_interception([10, 15], [100, 5, 5]) == []
     assert get_interception([10, 15], [100, 25, 5]) == []
     assert get_interception([10, 15], [100, 9, 20]) == [[101, 15]]
@@ -69,10 +74,7 @@ def main() -> None:
     input_parts = sys.stdin.read().strip().split("\n\n")
     seeds = [int(n) for n in input_parts[0].split()[1:]]
     seeds = [[seeds[i], seeds[i + 1]] for i in range(0, len(seeds), 2)]
-    maps = [
-        [[int(num) for num in section.split()] for section in map_.split("\n")[1:]]
-        for map_ in input_parts[1:]
-    ]
+    maps = [[[int(num) for num in section.split()] for section in map_.split("\n")[1:]] for map_ in input_parts[1:]]
 
     for map_ in maps:
         checked = [False] * len(seeds)
