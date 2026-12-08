@@ -1,10 +1,17 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 1, Task 2.
+
+URL: https://adventofcode.com/2015/day/1
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=1 ; task=2)
 """
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the position of the first character that causes the floor to reach -1.
+    """
     line = input()
     floor = 0
     for i, c in enumerate(line, start=1):

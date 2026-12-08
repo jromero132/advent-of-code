@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 4, Task 2.
+
+URL: https://adventofcode.com/2015/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=4 ; task=2)
 """
 
 import hashlib
@@ -8,6 +11,11 @@ import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the lowest positive number that, when appended to the secret key, produces an MD5
+    hash starting with six zeroes.
+    """
     secret_key = sys.stdin.readline().strip()
     n, hashing = 0, ""
     while not hashing.startswith("000000"):

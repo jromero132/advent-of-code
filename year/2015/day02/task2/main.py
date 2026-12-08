@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 2, Task 2.
+
+URL: https://adventofcode.com/2015/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=2 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the total ribbon length needed for all presents.
+    """
     ans = 0
     for line in sys.stdin:
         dims = [int(n) for n in line.split("x")]

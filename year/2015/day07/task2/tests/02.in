@@ -1,0 +1,11 @@
+123 -> x
+456 -> y
+x AND y -> b
+b LSHIFT 1 -> a
+x OR y -> p
+x RSHIFT 2 -> q
+NOT y -> r
+q AND p -> s
+s LSHIFT 2 -> t
+t RSHIFT 3 -> u
+u OR r -> v

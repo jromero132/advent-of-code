@@ -1,10 +1,17 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 1, Task 1.
+
+URL: https://adventofcode.com/2015/day/1
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=1 ; task=1)
 """
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the final floor based on the input string.
+    """
     line = input()
     print(sum(1 if c == "(" else -1 for c in line))
 

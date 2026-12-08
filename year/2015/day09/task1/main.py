@@ -1,14 +1,21 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 9, Task 1.
+
+URL: https://adventofcode.com/2015/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=9 ; task=1)
 """
 
 import sys
 from collections import defaultdict
-from itertools import permutations
+from itertools import pairwise, permutations
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the shortest path that visits all nodes in the graph.
+    """
     edges = [line.strip().split() for line in sys.stdin]
     edges = [(line[0], line[2], int(line[4])) for line in edges]
     graph = defaultdict(dict)
@@ -20,9 +27,7 @@ def main() -> None:
 
     # This is the Traveling Salesman Problem
     print(
-        min(
-            sum(graph[u][v] for u, v in zip(path, path[1:])) for path in permutations(graph.keys())
-        ),
+        min(sum(graph[u][v] for u, v in pairwise(path)) for path in permutations(graph.keys())),
     )
 
 

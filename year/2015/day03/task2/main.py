@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 3, Task 2.
+
+URL: https://adventofcode.com/2015/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=3 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the number of houses visited by Santa and Robo-Santa.
+    """
     idx, santa = 0, [[0, 0], [0, 0]]
     visited = {tuple(santa[idx])}
     for c in sys.stdin.readline():

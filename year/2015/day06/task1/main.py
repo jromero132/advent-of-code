@@ -1,14 +1,20 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 6, Task 1.
+
+URL: https://adventofcode.com/2015/day/6
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=6 ; task=1)
 """
 
 import sys
 
 
-def main() -> (
-    None
-):  # This can be done with a 2D Fenwick tree or segment tree, but not worth it tbh :)
+def main() -> None:
+    """Main entry point.
+
+    Compute the number of lights that are on after following the instructions.
+    This can be done with a 2D Fenwick tree or segment tree, but not worth it tbh :)
+    """
     n = 1000
     grid = [[False] * n for _ in range(n)]
     function = [

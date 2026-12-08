@@ -1,12 +1,25 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 7, Task 2.
+
+URL: https://adventofcode.com/2015/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=7 ; task=2)
 """
 
 import sys
 
 
 def dfs(lines: dict[str, tuple[str]], origin: str, data: dict[str, int]) -> int:
+    """Evaluate the value of a wire recursively with memoization.
+
+    Args:
+        lines: A dictionary mapping wire names to their corresponding operations.
+        origin: The wire whose value is to be evaluated.
+        data: A dictionary used for memoization of already computed wire values.
+
+    Returns:
+        The integer value of the wire.
+    """
     if origin.isdigit():
         return int(origin)
 
@@ -45,10 +58,21 @@ def dfs(lines: dict[str, tuple[str]], origin: str, data: dict[str, int]) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the value of the target wire after modifying the specified wire.
+    """
+    num_of_lines_for_testing = 10
+
     lines = [line.strip().split(" -> ") for line in sys.stdin]
     lines = {line[1]: tuple(line[0].split()) for line in lines}
-    target = "f" if len(lines) <= 10 else "a"  # I set 'f' just for testing. f = 1968
-    var_to_change = "x" if len(lines) <= 10 else "b"  # I set 'x' just for testing.
+
+    # 'f' is just for testing. f = 1968
+    target = "f" if len(lines) <= num_of_lines_for_testing else "a"
+
+    # 'x' is just for testing.
+    var_to_change = "x" if len(lines) <= num_of_lines_for_testing else "b"
+
     res = dfs(lines, target, {})
     lines[var_to_change] = (str(res),)
     print(dfs(lines, target, {}))

@@ -1,14 +1,21 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 9, Task 2.
+
+URL: https://adventofcode.com/2015/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=9 ; task=2)
 """
 
 import sys
 from collections import defaultdict
-from itertools import permutations
+from itertools import pairwise, permutations
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the length of the longest path that visits each node exactly once.
+    """
     edges = [line.strip().split() for line in sys.stdin]
     edges = [(line[0], line[2], int(line[4])) for line in edges]
     graph = defaultdict(dict)
@@ -20,9 +27,7 @@ def main() -> None:
 
     # This is the Traveling Salesman Problem
     print(
-        max(
-            sum(graph[u][v] for u, v in zip(path, path[1:])) for path in permutations(graph.keys())
-        ),
+        max(sum(graph[u][v] for u, v in pairwise(path)) for path in permutations(graph.keys())),
     )
 
 

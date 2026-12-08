@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2015 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2015 - Day 5, Task 2.
+
+URL: https://adventofcode.com/2015/day/5
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2015 ; day=5 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the number of nice strings according to the new rules.
+    """
     ans = 0
     for line in sys.stdin:
         pair_of_two_letters, letter_between = False, False
