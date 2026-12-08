@@ -1,17 +1,20 @@
-"""
+# Copyright (c) 2016 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2016 - Day 9, Task 1.
+
+URL: https://adventofcode.com/2016/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2016 ; day=9 ; task=1)
 """
 
 import sys
 
 
 def decompress(msg: str) -> int:
-    """
-    Calculate the decompressed length of a compressed message.
+    """Calculate the decompressed length of a compressed message.
 
-    The function handles a custom compression format where certain sections are marked for repetition. It computes the
-    total length of the message after decompression without actually expanding the entire string.
+    The function handles a custom compression format where certain sections are marked for
+    repetition. It computes the total length of the message after decompression without actually
+    expanding the entire string.
 
     Args:
         msg (str): The compressed message string to decompress.
@@ -26,9 +29,10 @@ def decompress(msg: str) -> int:
             p = i + 1
             while msg[p] != ")":
                 p += 1
-            l, t = (int(x) for x in msg[i + 1 : p].split("x"))
-            ans += l * t
-            i = p + 1 + l
+
+            sequence, times = (int(x) for x in msg[i + 1 : p].split("x"))
+            ans += sequence * times
+            i = p + 1 + sequence
 
         else:
             ans += 1
@@ -37,6 +41,10 @@ def decompress(msg: str) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Read the compressed message from standard input and print its decompressed length.
+    """
     line = sys.stdin.read().strip()
     print(decompress(line))
 

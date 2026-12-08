@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2016 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2016 - Day 4, Task 1.
+
+URL: https://adventofcode.com/2016/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2016 ; day=4 ; task=1)
 """
 
 import sys
@@ -8,6 +11,10 @@ from collections import defaultdict
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the sum of sector IDs of the real rooms based on the given room descriptions.
+    """
     ans = 0
     for line in sys.stdin:
         parts = line.split("-")

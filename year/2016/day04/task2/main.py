@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2016 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2016 - Day 4, Task 2.
+
+URL: https://adventofcode.com/2016/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2016 ; day=4 ; task=2)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Decrypt the room names and find the sector ID of the room named "northpole object storage".
+    """
     for line in sys.stdin:
         parts = line.split("-")
         p1 = 1
@@ -15,9 +22,7 @@ def main() -> None:
 
         sector_id = int(parts[-1][:p1])
         parts = "-".join(parts[:-1])
-        decrypted_name = "".join(
-            " " if c == "-" else chr((ord(c) - 97 + sector_id) % 26 + 97) for c in parts
-        )
+        decrypted_name = "".join(" " if c == "-" else chr((ord(c) - 97 + sector_id) % 26 + 97) for c in parts)
 
         if decrypted_name == "northpole object storage":
             print(sector_id)

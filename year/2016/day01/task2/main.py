@@ -1,10 +1,18 @@
-"""
+# Copyright (c) 2016 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2016 - Day 1, Task 2.
+
+URL: https://adventofcode.com/2016/day/1
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2016 ; day=1 ; task=2)
 """
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the Manhattan distance to the first location visited twice after following the
+    sequence of movement commands.
+    """
     line = input()
     x, y = 0, 0
     dx, dy = 0, 1

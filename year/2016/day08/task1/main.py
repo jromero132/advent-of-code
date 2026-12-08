@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2016 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2016 - Day 8, Task 1.
+
+URL: https://adventofcode.com/2016/day/8
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2016 ; day=8 ; task=1)
 """
 
 import itertools
@@ -8,8 +11,14 @@ import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Simulate the operations on the grid and count the number of lit pixels.
+    """
+    max_num_of_operations_in_sample = 10
+
     operations = sys.stdin.read().strip().splitlines()
-    n, m = (3, 7) if len(operations) <= 10 else (6, 50)  # Sample cases should have <= 10 operations
+    n, m = (3, 7) if len(operations) <= max_num_of_operations_in_sample else (6, 50)
     grid = [[False] * m for _ in range(n)]
     for operation in operations:
         op_parts = operation.split()

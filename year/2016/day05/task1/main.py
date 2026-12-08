@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2016 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2016 - Day 5, Task 1.
+
+URL: https://adventofcode.com/2016/day/5
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2016 ; day=5 ; task=1)
 """
 
 import hashlib
@@ -8,12 +11,19 @@ import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the password for the given door ID based on the MD5 hash rules.
+    """
     door_id = sys.stdin.readline().strip()
+    prefix = hashlib.md5(door_id.encode())
     password, password_length, index = "", 8, 0
     while len(password) != password_length:
-        hash_hex = hashlib.md5(f"{door_id}{index}".encode()).hexdigest()
-        if hash_hex.startswith("00000"):
-            password += hash_hex[5]
+        candidate = prefix.copy()
+        candidate.update(str(index).encode())
+        digest = candidate.digest()
+        if digest[0] == 0 and digest[1] == 0 and digest[2] >> 4 == 0:
+            password += format(digest[2], "x")
 
         index += 1
 

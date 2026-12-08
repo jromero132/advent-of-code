@@ -1,0 +1,3 @@
+rect 2x2
+rotate row y=0 by 8
+rotate column x=2 by 4

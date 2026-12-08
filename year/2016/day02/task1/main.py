@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2016 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2016 - Day 2, Task 1.
+
+URL: https://adventofcode.com/2016/day/2
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2016 ; day=2 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compute the bathroom code based on the sequence of movement commands.
+    """
     code = ""
     r, c = 1, 1
     for line in sys.stdin:

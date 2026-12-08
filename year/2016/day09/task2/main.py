@@ -1,17 +1,20 @@
-"""
+# Copyright (c) 2016 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2016 - Day 9, Task 2.
+
+URL: https://adventofcode.com/2016/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2016 ; day=9 ; task=2)
 """
 
 import sys
 
 
 def decompress(msg: str, start: int, end: int) -> int:
-    """
-    Recursively calculates the decompressed length of a compressed message.
+    """Recursively calculates the decompressed length of a compressed message.
 
-    The function computes the total length of a message after decompression, supporting complex nested compression
-    formats. It uses a recursive approach to handle multi-level compression markers.
+    The function computes the total length of a message after decompression, supporting complex
+    nested compression formats. It uses a recursive approach to handle multi-level compression
+    markers.
 
     Args:
         msg (str): The compressed message string to decompress.
@@ -28,9 +31,9 @@ def decompress(msg: str, start: int, end: int) -> int:
             p = i + 1
             while msg[p] != ")":
                 p += 1
-            l, t = (int(x) for x in msg[i + 1 : p].split("x"))
-            ans += decompress(msg, p + 1, p + 1 + l) * t
-            i = p + 1 + l
+            sequence, times = (int(x) for x in msg[i + 1 : p].split("x"))
+            ans += decompress(msg, p + 1, p + 1 + sequence) * times
+            i = p + 1 + sequence
 
         else:
             ans += 1
@@ -39,6 +42,10 @@ def decompress(msg: str, start: int, end: int) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Read the compressed message from standard input and print its fully decompressed length.
+    """
     line = sys.stdin.read().strip()
     print(decompress(line, 0, len(line)))
 

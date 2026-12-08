@@ -1,0 +1,4 @@
+rect 1x3
+rotate column x=0 by 2
+rotate row y=1 by 6
+rotate row y=0 by 14

@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2016 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2016 - Day 7, Task 1.
+
+URL: https://adventofcode.com/2016/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2016 ; day=7 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count the number of IPs that support TLS (Transport-Layer Snooping) based on the given rules.
+    """
     ans = 0
     for line in sys.stdin.read().splitlines():
         brackets, outside, inside = 0, False, False

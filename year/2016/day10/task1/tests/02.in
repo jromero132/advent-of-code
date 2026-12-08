@@ -1,0 +1,5 @@
+value 2 goes to bot 1
+value 3 goes to bot 1
+value 5 goes to bot 2
+bot 1 gives low to output 0 and high to bot 2
+bot 2 gives low to output 1 and high to output 2
