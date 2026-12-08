@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 9, Task 1.
+
+URL: https://adventofcode.com/2024/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=9 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Compact individual disk blocks and compute the filesystem checksum.
+    """
     line = sys.stdin.read().strip()
     memory = []
     for i in range(len(line)):

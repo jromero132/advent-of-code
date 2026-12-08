@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 8, Task 1.
+
+URL: https://adventofcode.com/2024/day/8
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=8 ; task=1)
 """
 
 import itertools
@@ -9,6 +12,10 @@ from collections import defaultdict
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find antenna-pair antinodes that lie within the map.
+    """
     lines = [line.strip() for line in sys.stdin]
     antennas = defaultdict(list)
     n, m = len(lines), len(lines[0])

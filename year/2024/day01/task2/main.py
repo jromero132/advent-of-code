@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 1, Task 2.
+
+URL: https://adventofcode.com/2024/day/1
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=2 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Weight each left-hand location by its frequency in the right-hand list.
+    """
     group1, group2 = [], []
     for line in sys.stdin:
         n1, n2 = (int(x) for x in line.split())

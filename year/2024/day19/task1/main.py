@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 19, Task 1.
+
+URL: https://adventofcode.com/2024/day/19
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=19 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count towel designs that can be assembled from the available patterns.
+    """
     patterns, designs = sys.stdin.read().split("\n\n")
     patterns = {*patterns.strip().split(", ")}
     designs = designs.strip().split("\n")

@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 16, Task 2.
+
+URL: https://adventofcode.com/2024/day/16
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=16 ; task=2)
 """
 
 import heapq
@@ -10,12 +13,12 @@ from collections import defaultdict
 
 
 def dijkstra(grid: list[str], sr: int, sc: int) -> int:
-    """
-    Find the number of unique tiles visited at the minimum distance in a grid using a modified Dijkstra's algorithm.
+    """Count tiles on minimum-score routes using a modified Dijkstra's algorithm.
 
-    The function calculates the minimum distance and tracks unique tiles reached. The algorithm explores grid paths with
-    complex movement rules, allowing forward movement, counterclockwise, and clockwise rotations. It uses a priority
-    queue to track distances, unique tiles, and explores different movement strategies efficiently.
+    The function calculates the minimum distance and tracks unique tiles reached. The algorithm
+    explores grid paths with complex movement rules, allowing forward movement, counterclockwise,
+    and clockwise rotations. It uses a priority queue to track distances, unique tiles, and
+    explores different movement strategies efficiently.
 
     Args:
         grid (list[str]): A 2D grid representing the map with traversable and blocked cells.
@@ -59,13 +62,13 @@ def dijkstra(grid: list[str], sr: int, sc: int) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count tiles belonging to any minimum-score route through the maze.
+    """
     grid = [line.strip() for line in sys.stdin]
     sr, sc = next(
-        (
-            (i, j)
-            for i, j in itertools.product(range(len(grid)), range(len(grid[0])))
-            if grid[i][j] == "S"
-        ),
+        ((i, j) for i, j in itertools.product(range(len(grid)), range(len(grid[0]))) if grid[i][j] == "S"),
     )
     print(dijkstra(grid, sr, sc))
 

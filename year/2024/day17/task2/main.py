@@ -1,17 +1,23 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 17, Task 2.
+
+URL: https://adventofcode.com/2024/day/17
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=17 ; task=2)
 """
 
 import sys
 
+MAX_LITERAL_OPERAND = 3
+RESERVED_COMBO_OPERAND = 7
+
 
 def get_combo_value(operand: str, registers: list[int]) -> int:
-    """
-    Retrieve a value based on the operand and registers.
+    """Retrieve a value based on the operand and registers.
 
-    The function converts the operand to an integer and returns either the direct value (if between 0 and 3, inclusive)
-    or a value from the registers list (A -registers[0]- for 4, B -registers[1]- for 5 and C -registers[2]- for 6).
+    The function converts the operand to an integer and returns either the direct value (if between
+    0 and 3, inclusive) or a value from the registers list (A -registers[0]- for 4, B
+    -registers[1]- for 5 and C -registers[2]- for 6).
 
     Args:
         operand (str): A string representing a numeric value to be processed.
@@ -22,17 +28,16 @@ def get_combo_value(operand: str, registers: list[int]) -> int:
 
     """
     ans = int(operand)
-    assert ans != 7  # Error
-    return ans if ans <= 3 else registers[ans - 4]
+    assert ans != RESERVED_COMBO_OPERAND  # Error
+    return ans if ans <= MAX_LITERAL_OPERAND else registers[ans - 4]
 
 
 def run(program: list[str], register_a: int) -> list[str]:
-    """
-    Execute a custom program with specific operations on registers.
+    """Execute a custom program with specific operations on registers.
 
-    The function iterates through the program instructions, performing various bitwise and arithmetic operations on
-    registers. It generates an output sequence based on the program's execution and returns the result as a
-    comma-separated string.
+    The function iterates through the program instructions, performing various bitwise and
+    arithmetic operations on registers. It generates an output sequence based on the program's
+    execution and returns the result as a comma-separated string.
 
     Args:
         program (list[str]): A list of program instructions to be executed.
@@ -76,15 +81,16 @@ def run(program: list[str], register_a: int) -> list[str]:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the initial register value that makes the computer output its program.
+    """
     _, program = sys.stdin.read().split("\n\n")
     program = program.split()[1].split(",")
     ans = [0]  # Last number in register A has to be zero
     for b in range(1, len(program) + 1):
         ans = [
-            (cur_ans << 3) + i
-            for i in range(8)
-            for cur_ans in ans
-            if run(program, (cur_ans << 3) + i) == program[-b:]
+            (cur_ans << 3) + i for i in range(8) for cur_ans in ans if run(program, (cur_ans << 3) + i) == program[-b:]
         ]
     # Since we generate the numbers in order, this list will be sorted in ascending order
     print(ans[0])

@@ -1,24 +1,30 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 20, Task 1.
+
+URL: https://adventofcode.com/2024/day/20
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=20 ; task=1)
 """
 
 import sys
 
+MAX_CHEAT_DURATION = 2
+MAX_SAMPLE_ROWS = 15
+
 
 def bfs(grid: list[list[str]], start: tuple[int, int]) -> dict[tuple[int, int], int]:
-    """
-    Perform a breadth-first search (BFS) traversal on a grid from a starting point.
+    """Perform a breadth-first search (BFS) traversal on a grid from a starting point.
 
-    The function explores the grid by moving in four cardinal directions, tracking the minimum distance to each visited
-    cell. It stops when no new cells can be reached.
+    The function explores the grid by moving in four cardinal directions, tracking the minimum
+    distance to each visited cell. It stops when no new cells can be reached.
 
     Args:
         grid (list[list[str]]): A 2D grid representing the map with traversable and blocked cells.
         start (tuple[int, int]): The starting coordinates (row, column) for the BFS traversal.
 
     Returns:
-        dict[tuple[int, int], int]: A dictionary mapping grid coordinates to their minimum distance from the start.
+        dict[tuple[int, int], int]: A dictionary mapping grid coordinates to their minimum distance
+            from the start.
 
     """
     dirs_to_move = ((-1, 0), (0, 1), (1, 0), (0, -1))
@@ -36,8 +42,12 @@ def bfs(grid: list[list[str]], start: tuple[int, int]) -> dict[tuple[int, int], 
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count short race cheats that save at least the required amount of time.
+    """
     grid = [line.strip() for line in sys.stdin]
-    target = 10 if len(grid) <= 15 else 100  # For test cases
+    target = 10 if len(grid) <= MAX_SAMPLE_ROWS else 100  # For test cases
     start, end = None, None
     for i in range(len(grid)):
         for j in range(len(grid[0])):
@@ -50,14 +60,17 @@ def main() -> None:
     dist_e = bfs(grid, end)  # Best path from end cell
     total_dist = dist_s[end]
     # For any two cells, if:
-    #   - best path from start cell + best from end cell + distance between the 2 cells + target <= total distance
+    #   - best path from start cell + best from end cell + distance between the 2 cells + target <=
+    #     total distance
     #     then we can cheat between these two cells if their distance is less than 2
     print(
         sum(
             d1 + d + d2 + target <= total_dist
             for (r1, c1), d1 in dist_s.items()
-            for (r2, c2), d2 in dist_e.items()
-            if (d := abs(r1 - r2) + abs(c1 - c2)) <= 2
+            for dr in range(-MAX_CHEAT_DURATION, MAX_CHEAT_DURATION + 1)
+            for dc in range(-MAX_CHEAT_DURATION + abs(dr), MAX_CHEAT_DURATION - abs(dr) + 1)
+            if (d := abs(dr) + abs(dc)) + d1 + target <= total_dist
+            if (d2 := dist_e.get((r1 + dr, c1 + dc))) is not None
         ),
     )
 

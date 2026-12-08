@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 12, Task 1.
+
+URL: https://adventofcode.com/2024/day/12
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=12 ; task=1)
 """
 
 import sys
@@ -19,8 +22,7 @@ def get_region_measurements(
     c: int,
     checked: list[list[bool]],
 ) -> tuple[int, int]:
-    """
-    Calculate the area and perimeter of a connected region in a grid.
+    """Calculate the area and perimeter of a connected region in a grid.
 
     The function identifies and measures a contiguous region of identical grid elements.
 
@@ -59,6 +61,10 @@ def get_region_measurements(
 
 
 def main() -> None:
+    """Main entry point.
+
+    Group connected garden plots and sum area times perimeter for each region.
+    """
     grid = [line.strip() for line in sys.stdin]
     n, m = len(grid), len(grid[0])
     checked = [[False] * m for _ in range(n)]

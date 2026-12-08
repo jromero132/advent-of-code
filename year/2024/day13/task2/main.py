@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 13, Task 2.
+
+URL: https://adventofcode.com/2024/day/13
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=13 ; task=2)
 """
 
 import sys
@@ -9,11 +12,11 @@ INFINITY = 201  # Since no button will be pressed more than 100 times
 
 
 def solve(button_a: tuple[int, int], button_b: tuple[int, int], prize: tuple[int, int]) -> int:
-    """
-    Solve a linear equation system to find the fewest tokens to spend.
+    """Solve a linear equation system to find the fewest tokens to spend.
 
-    Calculates the minimum number of tokens required to reach a specific prize coordinate using two buttons. The
-    function handles both determinant and non-determinant scenarios for solving the linear equation.
+    Calculates the minimum number of tokens required to reach a specific prize coordinate using two
+    buttons. The function handles both determinant and non-determinant scenarios for solving the
+    linear equation.
 
     Args:
         button_a (tuple[int, int]): Coordinates of the first button (x, y).
@@ -21,7 +24,8 @@ def solve(button_a: tuple[int, int], button_b: tuple[int, int], prize: tuple[int
         prize (tuple[int, int]): Target coordinates to reach (x, y).
 
     Returns:
-        int: The minimum number of button presses to reach the prize, or 0 if no valid solution exists.
+        int: The minimum number of button presses to reach the prize, or 0 if no valid solution
+            exists.
 
     """
     xa, ya = button_a
@@ -36,7 +40,8 @@ def solve(button_a: tuple[int, int], button_b: tuple[int, int], prize: tuple[int
     determinant = xa * yb - xb * ya
 
     if determinant == 0:
-        # Find all possible solutions, this might take some time, it all depends on the equation type
+        # Find all possible solutions, this might take some time, it all depends on the equation
+        # type
         ans = INFINITY
         for a in range(xp // xa + 1):
             b = (xp - a * xa) // xb
@@ -58,15 +63,17 @@ def solve(button_a: tuple[int, int], button_b: tuple[int, int], prize: tuple[int
 
 
 def main() -> None:
+    """Main entry point.
+
+    Apply the prize offset and solve the resulting button equations.
+    """
     games = sys.stdin.read().strip().split("\n\n")
     ans = 0
     for game in games:
         button_a_str, button_b_str, prize_str = game.split("\n")
         button_a = tuple(int(x.split("+")[1]) for x in button_a_str.split(": ")[1].split(", "))
         button_b = tuple(int(x.split("+")[1]) for x in button_b_str.split(": ")[1].split(", "))
-        prize = tuple(
-            int(x.split("=")[1]) + 10000000000000 for x in prize_str.split(": ")[1].split(", ")
-        )
+        prize = tuple(int(x.split("=")[1]) + 10000000000000 for x in prize_str.split(": ")[1].split(", "))
         ans += solve(button_a, button_b, prize)
     print(ans)
 

@@ -1,17 +1,25 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 10, Task 2.
+
+URL: https://adventofcode.com/2024/day/10
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=10 ; task=2)
 """
 
 import itertools
 import sys
 
+PEAK_HEIGHT = 9
+
 
 def main() -> None:
+    """Main entry point.
+
+    Count all ascending trails from trailheads to peaks.
+    """
     dirs_to_move = ((-1, 0), (0, 1), (1, 0), (0, -1))
-    grid = [
-        [-1 if x == "." else int(x) for x in line.strip()] for line in sys.stdin
-    ]  # '.' = -1 for sample inputs
+    # '.' = -1 for sample inputs
+    grid = [[-1 if x == "." else int(x) for x in line.strip()] for line in sys.stdin]
     n, m = len(grid), len(grid[0])
     dp = [[0] * m for _ in range(n)]
     queue = []
@@ -24,7 +32,7 @@ def main() -> None:
     while p < len(queue):
         r, c = queue[p]
 
-        if grid[r][c] == 9:
+        if grid[r][c] == PEAK_HEIGHT:
             ans += dp[r][c]
 
         p += 1

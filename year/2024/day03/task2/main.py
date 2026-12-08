@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 3, Task 2.
+
+URL: https://adventofcode.com/2024/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=3 ; task=2)
 """
 
 import re
@@ -8,6 +11,10 @@ import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Track enable and disable instructions while summing multiplication results.
+    """
     ans = 0
     enabled = True
     for line in sys.stdin:

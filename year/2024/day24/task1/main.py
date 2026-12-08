@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 24, Task 1.
+
+URL: https://adventofcode.com/2024/day/24
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=24 ; task=1)
 """
 
 import sys
@@ -9,6 +12,10 @@ from operator import and_, or_, xor
 
 
 def main() -> None:
+    """Main entry point.
+
+    Evaluate the logic gates and decode the output wires as an integer.
+    """
     gate_func = {"AND": and_, "OR": or_, "XOR": xor}
     initial_values, gates_str = sys.stdin.read().strip().split("\n\n")
     node_values = {}
@@ -41,11 +48,7 @@ def main() -> None:
 
     print(
         int(
-            "".join(
-                str(node_values[v])
-                for v in sorted(node_values.keys(), reverse=True)
-                if v.startswith("z")
-            ),
+            "".join(str(node_values[v]) for v in sorted(node_values.keys(), reverse=True) if v.startswith("z")),
             2,
         ),
     )

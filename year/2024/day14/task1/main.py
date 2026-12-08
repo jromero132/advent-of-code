@@ -1,18 +1,25 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 14, Task 1.
+
+URL: https://adventofcode.com/2024/day/14
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=14 ; task=1)
 """
 
 import itertools
 import math
 import sys
 
+MAX_SAMPLE_ROBOTS = 15
+
 
 def main() -> None:
-    robots = [
-        [[int(x) for x in s[2:].split(",")] for s in line.strip().split(" ")] for line in sys.stdin
-    ]
-    size = [11, 7] if len(robots) <= 15 else [101, 103]
+    """Main entry point.
+
+    Advance robots on the wrapping grid and multiply the quadrant populations.
+    """
+    robots = [[[int(x) for x in s[2:].split(",")] for s in line.strip().split(" ")] for line in sys.stdin]
+    size = [11, 7] if len(robots) <= MAX_SAMPLE_ROBOTS else [101, 103]
     for _, (p, v) in itertools.product(range(100), robots):
         for i in range(len(size)):
             p[i] += v[i]

@@ -1,0 +1,61 @@
+x00: 0
+x01: 0
+x02: 0
+x03: 0
+x04: 0
+x05: 0
+x06: 0
+x07: 0
+x08: 0
+y00: 0
+y01: 0
+y02: 0
+y03: 0
+y04: 0
+y05: 0
+y06: 0
+y07: 0
+y08: 0
+
+x00 XOR y00 -> z00
+x00 AND y00 -> c00
+x01 XOR y01 -> p01
+x01 AND y01 -> a01
+p01 XOR c00 -> z02
+p01 AND c00 -> b01
+a01 OR b01 -> c01
+x02 XOR y02 -> p02
+x02 AND y02 -> a02
+p02 XOR c01 -> z01
+p02 AND c01 -> b02
+a02 OR b02 -> c02
+x03 XOR y03 -> p03
+x03 AND y03 -> a03
+p03 XOR c02 -> z04
+p03 AND c02 -> b03
+a03 OR b03 -> c03
+x04 XOR y04 -> p04
+x04 AND y04 -> a04
+p04 XOR c03 -> z03
+p04 AND c03 -> b04
+a04 OR b04 -> c04
+x05 XOR y05 -> p05
+x05 AND y05 -> a05
+p05 XOR c04 -> z06
+p05 AND c04 -> b05
+a05 OR b05 -> c05
+x06 XOR y06 -> p06
+x06 AND y06 -> a06
+p06 XOR c05 -> z05
+p06 AND c05 -> b06
+a06 OR b06 -> c06
+x07 XOR y07 -> p07
+x07 AND y07 -> a07
+p07 XOR c06 -> z08
+p07 AND c06 -> b07
+a07 OR b07 -> c07
+x08 XOR y08 -> p08
+x08 AND y08 -> a08
+p08 XOR c07 -> z07
+p08 AND c07 -> b08
+a08 OR b08 -> z09

@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 15, Task 1.
+
+URL: https://adventofcode.com/2024/day/15
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=15 ; task=1)
 """
 
 import itertools
@@ -8,6 +11,10 @@ import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Follow robot moves while pushing warehouse boxes and print their GPS sum.
+    """
     grid, moves = sys.stdin.read().split("\n\n")
     grid = [list(row.strip()) for row in grid.split()]
     moves = moves.replace("\n", "")

@@ -1,12 +1,25 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 11, Task 2.
+
+URL: https://adventofcode.com/2024/day/11
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=11 ; task=2)
 """
 
 import sys
 
 
 def get_stones_at_blink(stone_id: str, blink: int, memo: dict[tuple[int, int], int]) -> int:
+    """Count descendants of a stone after the remaining blinks.
+
+    Args:
+        stone_id: The stone's decimal label.
+        blink: The number of transformations remaining.
+        memo: Cached counts keyed by stone label and remaining blinks.
+
+    Returns:
+        The number of stones produced.
+    """
     if (stone_id, blink) not in memo:
         if blink == 0:
             stones = 1
@@ -28,6 +41,10 @@ def get_stones_at_blink(stone_id: str, blink: int, memo: dict[tuple[int, int], i
 
 
 def main() -> None:
+    """Main entry point.
+
+    Use memoization to count stones after the extended blinking period.
+    """
     total_blinks = 75
     stones = sys.stdin.read().strip().split()
     memo = {}

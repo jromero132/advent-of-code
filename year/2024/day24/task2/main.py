@@ -1,13 +1,26 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 24, Task 2.
+
+URL: https://adventofcode.com/2024/day/24
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=24 ; task=2)
 """
 
 import sys
 from itertools import chain
 
+SWAPPED_PAIR_COUNT = 4
 
-def swap(a: str, b: str, lookup: dict[str, str], reverse_lookup: dict[str, str]) -> bool:
+
+def swap(a: str, b: str, lookup: dict[str, str], reverse_lookup: dict[str, str]) -> None:
+    """Swap two gate outputs and update both lookup tables in place.
+
+    Args:
+        a: The first output wire.
+        b: The second output wire.
+        lookup: Operations keyed by output wire.
+        reverse_lookup: Output wires keyed by operation.
+    """
     op1 = lookup[a]
     op2 = lookup[b]
     lookup[a], lookup[b] = op2, op1
@@ -15,8 +28,14 @@ def swap(a: str, b: str, lookup: dict[str, str], reverse_lookup: dict[str, str])
 
 
 def main() -> None:
-    # The input file implements a ripple-carry adder, a.k.a. multiple full adders to add N-bit numbers.
-    # Refer to the `full_adder.gif` file in this folder for a graphical representation of the full adder and hence,
+    """Main entry point.
+
+    Identify and repair swapped adder outputs and print their wire names.
+    """
+    # The input file implements a ripple-carry adder, a.k.a. multiple full adders to add N-bit
+    # numbers.
+    # Refer to the `full_adder.gif` file in this folder for a graphical representation of the full
+    # adder and hence,
     # and for a better understanding of this solution.
 
     # Wires not needed since this is a generic solution
@@ -26,7 +45,7 @@ def main() -> None:
     lookup = {output: joint for joint, output in gates}
     reverse_lookup = {v: k for k, v in lookup.items()}
 
-    while len(pairs) < 4:  # This will detect one pair at a time
+    while len(pairs) < SWAPPED_PAIR_COUNT:  # This will detect one pair at a time
         # Lowest bit sum
         adder = reverse_lookup.get("x00 XOR y00", reverse_lookup.get("y00 XOR x00"))
 

@@ -1,0 +1,33 @@
+x00: 0
+y00: 0
+x01: 0
+y01: 0
+x02: 0
+y02: 0
+x03: 0
+y03: 0
+x04: 0
+y04: 0
+
+x00 XOR y00 -> z00
+x00 AND y00 -> c00
+x01 XOR y01 -> p01
+x01 AND y01 -> z01
+p01 XOR c00 -> a01
+p01 AND c00 -> b01
+a01 OR b01 -> c01
+x02 XOR y02 -> p02
+x02 AND y02 -> z02
+p02 XOR c01 -> a02
+p02 AND c01 -> b02
+a02 OR b02 -> c02
+x03 XOR y03 -> p03
+x03 AND y03 -> z03
+p03 XOR c02 -> a03
+p03 AND c02 -> b03
+a03 OR b03 -> c03
+x04 XOR y04 -> p04
+x04 AND y04 -> z04
+p04 XOR c03 -> a04
+p04 AND c03 -> b04
+a04 OR b04 -> z05

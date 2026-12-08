@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 4, Task 2.
+
+URL: https://adventofcode.com/2024/day/4
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=4 ; task=2)
 """
 
 import itertools
@@ -8,11 +11,11 @@ import sys
 
 
 def get_matches(grid: list[str]) -> int:
-    """
-    Count the occurrences of specific word patterns in a grid.
+    """Count the occurrences of specific word patterns in a grid.
 
-    This function checks for the presence of the words "MAS" and "SAM" in a 2D grid by examining specific diagonal
-    arrangements of characters, so they form an X pattern. It returns the total count of such occurrences.
+    This function checks for the presence of the words "MAS" and "SAM" in a 2D grid by examining
+    specific diagonal arrangements of characters, so they form an X pattern. It returns the total
+    count of such occurrences.
 
     Args:
         grid (list[str]): A 2D list representing the grid of characters.
@@ -32,6 +35,10 @@ def get_matches(grid: list[str]) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count crossed instances of the target pattern centered on matching letters.
+    """
     grid = list(sys.stdin)
     print(get_matches(grid))
 

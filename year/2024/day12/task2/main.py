@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 12, Task 2.
+
+URL: https://adventofcode.com/2024/day/12
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=12 ; task=2)
 """
 
 import sys
@@ -19,10 +22,10 @@ def get_region_measurements(
     c: int,
     checked: list[list[bool]],
 ) -> tuple[int, int]:
-    """
-    Calculate the area and number of sides of a connected region in a grid.
+    """Calculate the area and number of sides of a connected region in a grid.
 
-    The function identifies and measures a contiguous region of identical grid elements with corner detection.
+    The function identifies and measures a contiguous region of identical grid elements with corner
+    detection.
 
     Args:
         grid (list[str]): 2D grid representing the map or region.
@@ -36,7 +39,8 @@ def get_region_measurements(
     Notes:
         - Uses breadth-first search to explore connected cells.
         - Considers a cell part of the region if it has the same value as the starting cell.
-        - Calculates both internal and external corners for precise calculation of the number of sides.
+        - Calculates both internal and external corners for precise calculation of the number of
+        sides.
 
     """
     n, m = len(grid), len(grid[0])
@@ -52,7 +56,8 @@ def get_region_measurements(
                 queue.append((nr, nc))
                 checked[nr][nc] = True
 
-    # Number of sides is the number of corners. In order to easily calculate the number of corners, the directions to
+    # Number of sides is the number of corners. In order to easily calculate the number of corners,
+    # the directions to
     # move array must be in clockwise or counterclockwise order.
     dirs_to_check = (*DIRS_TO_MOVE, DIRS_TO_MOVE[0])
     sides = 0
@@ -65,7 +70,8 @@ def get_region_measurements(
         #   - left and above cells are not in the area
         external_corner_check = []
 
-        # Two consecutive cells does exist but the diagonal cell does not exist, i.e. a cell is an internal corner if:
+        # Two consecutive cells does exist but the diagonal cell does not exist, i.e. a cell is an
+        # internal corner if:
         #   - above and right cells are in the area but above-right cells is not
         #   - right and bottom cells are in the area but right-bottom cells is not
         #   - bottom and left cells are in the area but bottom-left cells is not
@@ -90,6 +96,10 @@ def get_region_measurements(
 
 
 def main() -> None:
+    """Main entry point.
+
+    Count each region's sides and sum area-weighted fencing costs.
+    """
     grid = [line.strip() for line in sys.stdin]
     n, m = len(grid), len(grid[0])
     checked = [[False] * m for _ in range(n)]

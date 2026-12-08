@@ -1,12 +1,12 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 6, Task 2.
+
+URL: https://adventofcode.com/2024/day/6
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=6 ; task=2)
 """
 
-import itertools
 import sys
-
-memo: list[list[bool]] = None
 
 
 def get_travel(
@@ -14,34 +14,35 @@ def get_travel(
     origin: tuple[int, int],
     d: tuple[int, int],
     obj: tuple[int, int],
-) -> bool:
-    """
-    Simulate movement on a grid and checks if the travel path is valid.
+) -> tuple[bool, set[tuple[int, int]]]:
+    """Simulate guard movement and detect a loop with an additional obstacle.
 
-    This function takes an initial position and direction, moving through the grid while avoiding obstacles and tracking
-    visited positions. It determines if the final position remains within the grid boundaries.
+    This function takes an initial position and direction, moving through the grid while avoiding
+    obstacles and tracking visited positions. It determines if the final position remains within
+    the grid boundaries.
 
     Args:
         grid (list[str]): A 2D grid represented as a list of strings, where each string is a row.
         origin (tuple[int, int]): The starting coordinates in the grid as a tuple (row, column).
-        d (tuple[int, int]): The initial direction of movement as a tuple (delta_row, delta_column).
-        obj (tuple[int, int]): The target coordinates to reach on the grid.
+        d (tuple[int, int]): The initial direction of movement as a tuple (delta_row,
+            delta_column).
+        obj (tuple[int, int]): Coordinates of the additional obstacle.
 
     Returns:
-        bool: True if the final position is within the grid boundaries, False otherwise.
+        Whether the guard loops and the visited positions.
 
     """
     n, m = len(grid), len(grid[0])
-    visited = [[set() for _ in range(m)] for _ in range(n)]
-    extra_visited = []
+    visited = set()
+    positions = set()
     r, c = origin
     dr, dc = d
-    while (dr, dc) not in visited[r][c]:
-        visited[r][c].add((dr, dc))
+    while (r, c, dr, dc) not in visited:
+        visited.add((r, c, dr, dc))
+        positions.add((r, c))
         nr, nc = r + dr, c + dc
-        if (nr in (-1, n) or nc in (-1, m)) and (nr, nc) != obj:
-            extra_visited.append((nr, nc))
-            break
+        if nr in (-1, n) or nc in (-1, m):
+            return False, positions
 
         if (nr, nc) == obj or grid[nr][nc] == "#":
             dr, dc = dc, -dr
@@ -49,12 +50,16 @@ def get_travel(
         else:
             r, c = nr, nc
 
-    return 0 <= nr < n and 0 <= nc < m, visited, extra_visited
+    return True, positions
 
 
 def main() -> None:
-    grid = list(sys.stdin)
-    n, m = len(grid), len(grid[0])
+    """Main entry point.
+
+    Count extra obstacle positions that cause the guard to loop.
+    """
+    grid = sys.stdin.read().splitlines()
+    m = len(grid[0])
     r, c = 0, 0
     while grid[r][c] != "^":
         c += 1
@@ -63,15 +68,8 @@ def main() -> None:
             c = 0
 
     # (-1, 0) because it starts facing up ; (-1, -1) is for no initial obstacle
-    _, travel, extra_steps = get_travel(grid, (r, c), (-1, 0), (-1, -1))
-    print(
-        sum(
-            get_travel(grid, (r, c), (-1, 0), (i, j))[0]
-            for i, j in itertools.product(range(n), range(m))
-            if len(travel[i][j]) > 0 and (i, j) != (r, c)
-        )  # normal positions
-        + sum(get_travel(grid, (r, c), (-1, 0), pos)[0] for pos in extra_steps),  # border positions
-    )
+    _, travel = get_travel(grid, (r, c), (-1, 0), (-1, -1))
+    print(sum(get_travel(grid, (r, c), (-1, 0), (i, j))[0] for i, j in travel if (i, j) != (r, c)))
 
 
 if __name__ == "__main__":

@@ -1,18 +1,23 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 18, Task 2.
+
+URL: https://adventofcode.com/2024/day/18
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=18 ; task=1)
 """
 
 import sys
 
+MAX_SAMPLE_BYTES = 25
+
 
 def bfs(grid: list[list[bool]], start: tuple[int, int], end: tuple[int, int]) -> bool:
-    """
-    Determine if a path exists between two points in a grid using breadth-first search.
+    """Determine if a path exists between two points in a grid using breadth-first search.
 
-    The function checks whether a traversable route can be found from a start point to an end point. The algorithm
-    explores the grid by moving in four cardinal directions, tracking reachable cells and determining path connectivity.
-    It returns a boolean indicating whether the end point is accessible from the start point.
+    The function checks whether a traversable route can be found from a start point to an end
+    point. The algorithm explores the grid by moving in four cardinal directions, tracking
+    reachable cells and determining path connectivity. It returns a boolean indicating whether the
+    end point is accessible from the start point.
 
     Args:
         grid (list[list[bool]]): A 2D grid representing traversable and non-traversable cells.
@@ -42,8 +47,12 @@ def bfs(grid: list[list[bool]], start: tuple[int, int], end: tuple[int, int]) ->
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the first falling byte that prevents a route through the grid.
+    """
     memory_bytes = [tuple(int(x) for x in line.strip().split(",")) for line in sys.stdin]
-    n, m = (7, 7) if len(memory_bytes) <= 25 else (71, 71)
+    n, m = (7, 7) if len(memory_bytes) <= MAX_SAMPLE_BYTES else (71, 71)
     left, right = 0, len(memory_bytes)
     while left < right:  # Binary search
         middle = (left + right) // 2

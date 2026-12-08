@@ -1,7 +1,11 @@
+// Copyright (c) 2024 - Jose A. Romero (jromero132)
+
 /*
-Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=3 ; task=1)
-*/
+ * Advent of Code 2024 - Day 3, Task 1
+ *
+ * URL: https://adventofcode.com/2024/day/3
+ * Author: Jose A. Romero
+ */
 
 #include <bits/stdc++.h>
 
@@ -22,7 +26,6 @@ int main()
             ans += stoi(m[1].str()) * stoi(m[2].str());
             start = m.suffix().first;
         }
-        cout << endl;
     }
     cout << ans << endl;
     return 0;

@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 16, Task 1.
+
+URL: https://adventofcode.com/2024/day/16
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=16 ; task=1)
 """
 
 import heapq
@@ -10,13 +13,12 @@ from collections import defaultdict
 
 
 def dijkstra(grid: list[str], sr: int, sc: int, er: int, ec: int) -> int:
-    """
-    Find the shortest path in a grid using a modified Dijkstra's algorithm.
+    """Find the shortest path in a grid using a modified Dijkstra's algorithm.
 
-    function calculates the minimum distance between start and end points while considering directional constraints.
-    The algorithm explores grid paths with complex movement rules, allowing forward movement, counterclockwise, and
-    clockwise rotations. It uses a priority queue to track distances and explores different movement strategies
-    efficiently.
+    function calculates the minimum distance between start and end points while considering
+    directional constraints. The algorithm explores grid paths with complex movement rules,
+    allowing forward movement, counterclockwise, and clockwise rotations. It uses a priority queue
+    to track distances and explores different movement strategies efficiently.
 
     Args:
         grid (list[str]): A 2D grid representing the map with traversable and blocked cells.
@@ -55,6 +57,10 @@ def dijkstra(grid: list[str], sr: int, sc: int, er: int, ec: int) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find the minimum maze score including movement and turning costs.
+    """
     grid = [line.strip() for line in sys.stdin]
     sr, sc, er, ec = -1, -1, -1, -1
     for i, j in itertools.product(range(len(grid)), range(len(grid[0]))):

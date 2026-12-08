@@ -1,13 +1,20 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 6, Task 1.
+
+URL: https://adventofcode.com/2024/day/6
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=6 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
-    grid = list(sys.stdin)
+    """Main entry point.
+
+    Trace the guard's patrol and count distinct visited positions.
+    """
+    grid = sys.stdin.read().splitlines()
     n, m = len(grid), len(grid[0])
     r, c = 0, 0
     while grid[r][c] != "^":

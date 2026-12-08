@@ -1,17 +1,19 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 9, Task 2.
+
+URL: https://adventofcode.com/2024/day/9
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=9 ; task=2)
 """
 
 import sys
 
 
 def get_interval_sum(n: int, m: int) -> int:
-    """
-    Calculate the sum of integers in the interval from n to m, inclusive.
+    """Calculate the sum of integers in the interval from n to m, inclusive.
 
-    This function uses the formula for the sum of the first n integers to efficiently compute the result of the sum all
-    integers in the interval from n to m, inclusive.
+    This function uses the formula for the sum of the first n integers to efficiently compute the
+    result of the sum all integers in the interval from n to m, inclusive.
 
     Args:
         n (int): The starting integer of the interval.
@@ -25,6 +27,10 @@ def get_interval_sum(n: int, m: int) -> int:
 
 
 def main() -> None:
+    """Main entry point.
+
+    Move complete files into suitable earlier gaps and compute the checksum.
+    """
     line = sys.stdin.read().strip()
     tot_memory, memory_slots, free_space = 0, [], []
     for i in range(len(line)):
@@ -38,7 +44,11 @@ def main() -> None:
 
         else:
             _id = -1
-            free_space.append((n, tot_memory))
+            if free_space and free_space[-1][1] + free_space[-1][0] == tot_memory:
+                size, start = free_space[-1]
+                free_space[-1] = (size + n, start)
+            else:
+                free_space.append((n, tot_memory))
 
         tot_memory += n
 

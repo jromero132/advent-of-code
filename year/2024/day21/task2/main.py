@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 21, Task 2.
+
+URL: https://adventofcode.com/2024/day/21
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=21 ; task=2)
 """
 
 import sys
@@ -8,12 +11,11 @@ from functools import cache
 
 
 def get_all_shortest_paths(pad: dict[str, tuple[int, int]]) -> dict[tuple[str, str], str]:
-    """
-    Calculate the shortest paths between all points in a given pad configuration.
+    """Calculate the shortest paths between all points in a given pad configuration.
 
-    This function determines the shortest routes between points in a grid-like structure, considering horizontal and
-    vertical movements. It generates paths that minimize the total distance traveled while avoiding a designated empty
-    cell.
+    This function determines the shortest routes between points in a grid-like structure,
+    considering horizontal and vertical movements. It generates paths that minimize the total
+    distance traveled while avoiding a designated empty cell.
 
     Args:
         pad (dict[str, tuple[int, int]]): A dictionary mapping keys to grid coordinates.
@@ -79,12 +81,12 @@ all_shortest_keypad = get_all_shortest_paths(keypad)
 
 @cache
 def get_shortest_path_length(code: str, bot: int) -> int:
-    """
-    Recursively calculates the shortest path length for a given code sequence.
+    """Recursively calculates the shortest path length for a given code sequence.
 
-    This function uses dynamic programming with memoization to efficiently compute the shortest path length across a
-    sequence of characters. It selects the appropriate shortest path dictionary based on the first character and
-    recursively finds the minimum path length for the given bot count.
+    This function uses dynamic programming with memoization to efficiently compute the shortest
+    path length across a sequence of characters. It selects the appropriate shortest path
+    dictionary based on the first character and recursively finds the minimum path length for the
+    given bot count.
 
     Args:
         code (str): The sequence of characters to navigate through.
@@ -100,16 +102,17 @@ def get_shortest_path_length(code: str, bot: int) -> int:
     shortest_path = all_shortest_numpad if code[0] in numpad else all_shortest_keypad
     return sum(
         min(get_shortest_path_length(path, bot - 1) for path in shortest_path[cur, nxt])
-        for cur, nxt in zip(f"A{code}", code)
+        for cur, nxt in zip(f"A{code}", code, strict=False)
     )
 
 
 def main() -> None:
+    """Main entry point.
+
+    Use memoization across the extended robot chain to compute keypad complexities.
+    """
     print(
-        sum(
-            get_shortest_path_length(code, 26) * int(code[:-1])
-            for code in sys.stdin.read().strip().split("\n")
-        ),
+        sum(get_shortest_path_length(code, 26) * int(code[:-1]) for code in sys.stdin.read().strip().split("\n")),
     )
 
 

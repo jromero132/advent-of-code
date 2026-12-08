@@ -1,12 +1,19 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 7, Task 1.
+
+URL: https://adventofcode.com/2024/day/7
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=7 ; task=1)
 """
 
 import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Sum calibration targets achievable by inserting addition or multiplication.
+    """
     lines = [line.strip() for line in sys.stdin]
     ans = 0
     for line in lines:
@@ -18,7 +25,7 @@ def main() -> None:
             res = nums[0]
             for bit in range(n):
                 res = res * nums[bit + 1] if (1 << bit) & mask else res + nums[bit + 1]
-                if res > expected:
+                if res > expected and 0 not in nums[bit + 2 :]:
                     break
 
             if res == expected:

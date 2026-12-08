@@ -1,6 +1,9 @@
-"""
+# Copyright (c) 2024 - Jose A. Romero (jromero132)
+
+"""Advent of Code 2024 - Day 3, Task 1.
+
+URL: https://adventofcode.com/2024/day/3
 Author: Jose A. Romero
-Puzzle: Advent of Code (year=2024 ; day=3 ; task=1)
 """
 
 import re
@@ -8,6 +11,10 @@ import sys
 
 
 def main() -> None:
+    """Main entry point.
+
+    Find valid multiplication instructions and sum their products.
+    """
     print(
         sum(
             int(m.group("num1")) * int(m.group("num2"))
