@@ -13,22 +13,29 @@ argument parsing to handle user inputs effectively.
 import argparse
 import datetime as dt
 import inspect
+import multiprocessing
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from collections import defaultdict
-from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from contextlib import ExitStack, nullcontext, redirect_stderr, redirect_stdout, suppress
 from http import HTTPStatus
 from pathlib import Path
 from tempfile import TemporaryDirectory, TemporaryFile
 from time import perf_counter
+from typing import TYPE_CHECKING, BinaryIO, cast
 
 import bs4
 import pyperclip
 import requests
 from dotenv import load_dotenv
+
+if TYPE_CHECKING:
+    from multiprocessing.synchronize import Event
 
 DAY_PATH = "year/{year}/day{day:02}"
 TASK_PATH = DAY_PATH + "/task{task}"
@@ -36,6 +43,7 @@ TESTS_PATH = f"{TASK_PATH}/tests"
 REQUESTS_TIMEOUT = 5  # 5 seconds
 REPO_URL = "https://github.com/jromero132/advent-of-code"
 BATCH_FULL_VERBOSITY = 2
+_batch_cancel_event: Event | None = None
 
 LANG_EXTENSION = {
     "py": "py",
@@ -756,9 +764,96 @@ def report_execution_stage(progress: BatchProgress | None, message: str) -> None
     sys.stderr.flush()
 
 
+def _initialize_batch_worker(cancel_event: Event) -> None:
+    """Configure a worker to respond to parent-controlled cancellation.
+
+    Args:
+        cancel_event: The event shared by the batch parent and workers.
+    """
+    global _batch_cancel_event  # noqa: PLW0603
+    _batch_cancel_event = cancel_event
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+
+def _stop_batch_process(process: subprocess.Popen[bytes]) -> None:
+    """Stop a batch subprocess and its process group, then collect its output.
+
+    Args:
+        process: The subprocess started by this worker.
+    """
+    try:
+        if os.name == "nt":
+            process.send_signal(signal.CTRL_BREAK_EVENT)
+        else:
+            os.killpg(process.pid, signal.SIGTERM)  # type: ignore[attr-defined]
+    except OSError:
+        process.terminate()
+
+    try:
+        process.communicate(timeout=1)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            process.kill()
+        else:
+            with suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)  # type: ignore[attr-defined]
+        process.communicate()
+
+
+def _run_batch_process(
+    command: list[str], stdin: BinaryIO | None, env: dict[str, str] | None, *, capture: bool
+) -> bytes:
+    """Run a batch child while watching for a cancellation request.
+
+    Args:
+        command: The executable and its arguments.
+        stdin: An input file, or None to inherit standard input.
+        env: The child environment, or None to inherit it.
+        capture: Whether to capture standard output instead of sending it to standard error.
+
+    Returns:
+        Captured standard output, or empty bytes when output is not captured.
+
+    Raises:
+        InterruptedError: If the parent requests cancellation.
+        OSError: If the child process cannot be started.
+        subprocess.CalledProcessError: If the child exits unsuccessfully.
+    """
+    assert _batch_cancel_event is not None
+    message = "Batch execution interrupted."
+    if _batch_cancel_event.is_set():
+        raise InterruptedError(message)
+
+    options = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+    with subprocess.Popen[bytes](
+        command,
+        stdin=stdin,
+        stdout=subprocess.PIPE if capture else sys.stderr,
+        stderr=sys.stderr,
+        env=env,
+        text=False,
+        **options,
+    ) as running_process:
+        process = cast("subprocess.Popen[bytes]", running_process)
+        while True:
+            if _batch_cancel_event.is_set():
+                _stop_batch_process(process)
+                raise InterruptedError(message)
+            try:
+                output, _ = process.communicate(timeout=0.1)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+        if process.returncode:
+            raise subprocess.CalledProcessError(process.returncode, command, output=output)
+        return output or b""
+
+
 def _execute_solution(command: list[str], inp: Path, env: dict[str, str] | None, *, stream_output: bool) -> bytes:
     """Run a solution with the selected input and either stream or capture its output."""
     with inp.open("rb") as in_file:
+        if _batch_cancel_event is not None and not stream_output:
+            return _run_batch_process(command, in_file, env, capture=True).rstrip()
         if stream_output:
             stream_env = {**(env if env is not None else os.environ), "PYTHONUNBUFFERED": "1"}
             subprocess.run(command, stdin=in_file, check=True, env=stream_env)  # noqa: S603
@@ -768,8 +863,40 @@ def _execute_solution(command: list[str], inp: Path, env: dict[str, str] | None,
         ).rstrip()
 
 
-def get_code_output(
-    sol_file: Path, inp: Path, lang: str, progress: BatchProgress | None = None, *, stream_output: bool = False
+def _build_solution(
+    command: list[str], output: Path, env: dict[str, str] | None, progress: BatchProgress | None, message: str
+) -> None:
+    """Compile a solution unless its private batch build already exists.
+
+    Args:
+        command: The compiler invocation.
+        output: The expected build artifact.
+        env: The compiler environment, or None to inherit it.
+        progress: Optional live batch progress.
+        message: The compilation progress message.
+
+    Raises:
+        OSError: If the compiler cannot be executed.
+        subprocess.CalledProcessError: If compilation fails.
+    """
+    if not output.is_file():
+        report_execution_stage(progress, message)
+        if _batch_cancel_event is not None:
+            _run_batch_process(command, None, env, capture=False)
+        else:
+            subprocess.run(  # noqa: S603 - Use the local toolchain with an explicit argument list.
+                command, check=True, stdout=sys.stderr, stderr=sys.stderr, env=env
+            )
+
+
+def get_code_output(  # noqa: PLR0913
+    sol_file: Path,
+    inp: Path,
+    lang: str,
+    progress: BatchProgress | None = None,
+    *,
+    stream_output: bool = False,
+    build_dir: Path | None = None,
 ) -> bytes:
     """Build and execute a solution, capturing or streaming its standard output.
 
@@ -779,6 +906,7 @@ def get_code_output(
         lang: A supported language alias, including an optional C++ standard.
         progress: Optional live batch progress.
         stream_output: Display output directly instead of capturing it.
+        build_dir: Optional private directory for reusing a compiled solution within a batch.
 
     Returns:
         The solution output with trailing whitespace removed, or empty bytes when streaming.
@@ -811,9 +939,11 @@ def get_code_output(
             message += " C# file-based apps require .NET SDK 10 or newer."
         raise FileNotFoundError(message)
 
-    with TemporaryDirectory(prefix="aoc-") as build_dir:
-        executable = Path(build_dir) / ("solution.exe" if os.name == "nt" else "solution")
+    directory = TemporaryDirectory(prefix="aoc-") if build_dir is None else nullcontext(str(build_dir))
+    with directory as directory_name:
+        executable = Path(directory_name) / ("solution.exe" if os.name == "nt" else "solution")
         command = [str(executable)]
+        build_output = executable
         build_env = None
         if extension == "cpp":
             standard = lang.removeprefix("cpp").removeprefix("c++")
@@ -841,19 +971,17 @@ def get_code_output(
                 "--configuration",
                 "Release",
                 "--output",
-                build_dir,
+                directory_name,
                 "--nologo",
                 "--verbosity",
                 "quiet",
                 "-p:AssemblyName=aoc_solution",
-                f"-p:BaseIntermediateOutputPath={Path(build_dir) / 'obj'}{os.sep}",
+                f"-p:BaseIntermediateOutputPath={Path(directory_name) / 'obj'}{os.sep}",
             ]
-            command = [compiler, str(Path(build_dir) / "aoc_solution.dll")]
+            build_output = Path(directory_name) / "aoc_solution.dll"
+            command = [compiler, str(build_output)]
 
-        report_execution_stage(progress, f"Compiling {sol_file.name} with {tool}")
-        subprocess.run(  # noqa: S603 - Use the local toolchain with an explicit argument list.
-            build_command, check=True, stdout=sys.stderr, stderr=sys.stderr, env=build_env
-        )
+        _build_solution(build_command, build_output, build_env, progress, f"Compiling {sol_file.name} with {tool}")
         report_execution_stage(progress, f"Running {sol_file.name} [{lang}]")
         return _execute_solution(command, inp, build_env, stream_output=stream_output)
 
@@ -886,7 +1014,7 @@ def _is_correct_solution(
         print(f"  - {input_file.name:<8}", end=" ", flush=True)
 
     try:
-        ans = get_code_output(sol_file, input_file, args.lang, progress)
+        ans = get_code_output(sol_file, input_file, args.lang, progress, build_dir=getattr(args, "build_dir", None))
         with output_file.open("rb") as out_file:
             sol = out_file.read().rstrip()
 
@@ -1175,7 +1303,9 @@ def run_batch_solution(solution: argparse.Namespace, verbosity: int, index: int 
                 output.enter_context(redirect_stderr(log))
 
             try:
-                status = test(solution)
+                with TemporaryDirectory(prefix="aoc-batch-") as build_dir:
+                    solution.build_dir = Path(build_dir)
+                    status = test(solution)
 
             except SystemExit:
                 status = "FAIL"
@@ -1206,11 +1336,77 @@ def run_batch_solution(solution: argparse.Namespace, verbosity: int, index: int 
     return status
 
 
+def run_parallel_solution(solution: argparse.Namespace, verbosity: int, index: int, total: int) -> tuple[str, str]:
+    """Run one batch solution in a worker with isolated output.
+
+    Args:
+        solution: The solution configuration.
+        verbosity: The batch output level.
+        index: The solution's position in the batch.
+        total: The number of selected solutions.
+
+    Returns:
+        The solution status and its captured output.
+    """
+    with TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as log:
+        with redirect_stdout(log), redirect_stderr(log):
+            status = run_batch_solution(solution, verbosity, index, total)
+        log.seek(0)
+        return status, log.read()
+
+
+def run_parallel_batch(solutions: list[argparse.Namespace], verbosity: int, workers: int) -> dict[str, int]:
+    """Run solutions concurrently and display their results in solution order.
+
+    Args:
+        solutions: The selected solution configurations.
+        verbosity: The batch output level.
+        workers: The maximum number of concurrent workers.
+
+    Returns:
+        Counts of each solution status.
+    """
+    counts: dict[str, int] = defaultdict(int)
+    print(f"Running {len(solutions)} solutions with {workers} workers.", flush=True)
+    interactive = sys.stdout.isatty() and os.environ.get("TERM") != "dumb"
+    context = multiprocessing.get_context()
+    cancel_event = context.Event()
+    with ProcessPoolExecutor(
+        max_workers=workers, mp_context=context, initializer=_initialize_batch_worker, initargs=(cancel_event,)
+    ) as executor:
+        try:
+            futures = {
+                executor.submit(run_parallel_solution, solution, verbosity, index, len(solutions)): index
+                for index, solution in enumerate(solutions, start=1)
+            }
+            pending: dict[int, str] = {}
+            next_index = 1
+            for completed, future in enumerate(as_completed(futures), start=1):
+                status, output = future.result()
+                pending[futures[future]] = output
+                if interactive:
+                    print("\r\x1b[2K", end="")
+                while next_index in pending:
+                    output = pending.pop(next_index)
+                    if output:
+                        print(output, end="", flush=True)
+                    next_index += 1
+                counts[status] += 1
+                if interactive and completed < len(solutions):
+                    print(f"\rCompleted {completed}/{len(solutions)} solutions", end="", flush=True)
+        except KeyboardInterrupt:
+            print("\nStopping batch workers...", file=sys.stderr, flush=True)
+            cancel_event.set()
+            executor.shutdown(wait=True, cancel_futures=True)
+            raise
+    return counts
+
+
 def testall(args: argparse.Namespace) -> None:
     """Run all matching solutions and report failures without stopping the batch.
 
     Args:
-        args: Optional year, day, task and language filters, plus output verbosity.
+        args: Optional filters, worker count and output verbosity.
     """
     started = perf_counter()
     solutions = find_solutions(args)
@@ -1219,9 +1415,17 @@ def testall(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     counts: dict[str, int] = defaultdict(int)
-    for index, solution in enumerate(solutions, start=1):
-        status = run_batch_solution(solution, getattr(args, "verbose", 0), index, len(solutions))
-        counts[status] += 1
+    verbosity = getattr(args, "verbose", 0)
+    workers = min(getattr(args, "jobs", 2), len(solutions), os.cpu_count() or 1)
+    if os.name == "nt":
+        workers = min(workers, 61)
+
+    if workers == 1:
+        for index, solution in enumerate(solutions, start=1):
+            status = run_batch_solution(solution, verbosity, index, len(solutions))
+            counts[status] += 1
+    else:
+        counts = run_parallel_batch(solutions, verbosity, workers)
 
     print("\n" + font_color_blue("Batch summary:"))
     print(
@@ -1232,6 +1436,28 @@ def testall(args: argparse.Namespace) -> None:
     print(font_color_blue("Elapsed time:"), f"{perf_counter() - started:.2f}s")
     if counts["OK"] != len(solutions):
         sys.exit(1)
+
+
+def positive_int(value: str) -> int:
+    """Parse a positive worker count for the batch command.
+
+    Args:
+        value: The command-line argument.
+
+    Returns:
+        The positive integer worker count.
+
+    Raises:
+        argparse.ArgumentTypeError: If the value is not a positive integer.
+    """
+    message = "must be a positive integer"
+    try:
+        result = int(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(message) from error
+    if result < 1:
+        raise argparse.ArgumentTypeError(message)
+    return result
 
 
 def testall_cli(subparsers: argparse._SubParsersAction) -> None:
@@ -1247,6 +1473,13 @@ def testall_cli(subparsers: argparse._SubParsersAction) -> None:
     parser.add_argument("-y", "--year", type=int, help="Only test this year. Defaults to all years.")
     parser.add_argument("-d", "--day", type=int, help="Only test this day. Defaults to all days.")
     parser.add_argument("-t", "--task", type=int, choices=(1, 2), help="Only test this task. Defaults to both tasks.")
+    parser.add_argument(
+        "-j",
+        "--jobs",
+        type=positive_int,
+        default=2,
+        help="Number of worker processes (default: 2), capped by CPU count and matching solutions.",
+    )
     parser.add_argument(
         "-v",
         "--verbose",
@@ -1380,7 +1613,11 @@ def main() -> None:
     """
     configure_output()
     args = parse_args()
-    getattr(sys.modules[__name__], args.command)(args)
+    try:
+        getattr(sys.modules[__name__], args.command)(args)
+    except KeyboardInterrupt:
+        print("\nInterrupted.", file=sys.stderr)
+        sys.exit(130)
 
 
 if __name__ == "__main__":

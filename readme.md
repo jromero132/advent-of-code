@@ -235,14 +235,22 @@ Selecting an older C++ standard requires source code compatible with that standa
   - `python aoc.py testall -y 2025 -t 1`: Run only task 1 from 2025.
   - `python aoc.py testall -y 2025 -d 1 -l py`: Run only Python solutions for day 1 of 2025.
   - `python aoc.py testall -l cpp20`: Run all C++ solutions using C++20.
+  - `python aoc.py testall -j 1`: Run solutions sequentially.
+  - `python aoc.py testall -j 4`: Run up to four solutions concurrently in separate processes.
   - `python aoc.py testall -v`: Show one `yXXXX/dX/tX -> RESULT [language]` line per solution and totals.
-  - `python aoc.py testall -vv`: Stream full test and compiler output live, with result lines and totals.
+  - `python aoc.py testall -vv`: Show full test and compiler output, with result lines and totals.
 
-  In an interactive terminal, the default shows two replace-in-place progress lines: the current
+  Solutions run with up to two workers by default. `--jobs` is capped by the number of matching solutions and
+  available CPUs (and by the Windows process limit). Compiled solutions are built once per batch
+  run and reused for all their input cases; their temporary build files are removed afterward.
+  With multiple workers, output is grouped and displayed in solution order, including at `-vv`.
+  A slow solution can delay the display of later results without delaying their execution.
+  Pressing Ctrl+C cancels queued parallel work and stops running solutions.
+  In a sequential interactive run, the default shows two replace-in-place progress lines: the current
   solution and its position in the batch, then the current input test and its position within that solution.
   The input count includes `task.in` when a stored answer is available for comparison.
-  With `-v`, solution headers and results are permanent, with one temporary input-progress line.
-  With `-vv`, input names and compilation/execution stages are printed immediately rather than buffered.
+  With `-v`, sequential solution headers and results are permanent, with one temporary input-progress line.
+  With `-vv`, input names and compilation/execution stages are printed immediately in sequential runs.
   Temporary progress is disabled when output is redirected; summaries include the total elapsed time.
   By default, only totals and failed or incomplete solutions remain after execution. Failed source, input, and
   expected-output paths are shown at every verbosity level; missing tests or answer paths are also reported.
