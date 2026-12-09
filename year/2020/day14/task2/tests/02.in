@@ -1,0 +1,4 @@
+mask = X0X
+mem[0] = 5
+mem[2] = 7
+mem[0] = 1

@@ -1,0 +1,5 @@
+mask = XX0
+mem[1] = 5
+mem[0] = 0
+mask = 111
+mem[0] = 2
