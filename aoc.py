@@ -43,6 +43,7 @@ TESTS_PATH = f"{TASK_PATH}/tests"
 REQUESTS_TIMEOUT = 5  # 5 seconds
 REPO_URL = "https://github.com/jromero132/advent-of-code"
 BATCH_FULL_VERBOSITY = 2
+FINAL_STAR_TASK = 2
 _batch_cancel_event: Event | None = None
 
 LANG_EXTENSION = {
@@ -377,14 +378,14 @@ def _markdown_delimiters(tag: bs4.element.Tag) -> tuple[str, str]:
 
 
 def _convert_html_span(tag: bs4.element.Tag, footnotes: list[str]) -> None:
-    """Convert an annotated or quiet span, collecting footnotes in traversal order.
+    """Convert an annotated or styled span, collecting footnotes in traversal order.
 
     Args:
         tag: The span whose children have already been converted.
         footnotes: The footnotes accumulated during the conversion.
 
     Raises:
-        ValueError: If the span has neither a title nor the quiet class.
+        ValueError: If the span has neither a title nor a supported class.
     """
     if tag.has_attr("title"):
         footnotes.append(f"[^{len(footnotes) + 1}]: [{tag.text}] {tag['title']}")
@@ -393,6 +394,13 @@ def _convert_html_span(tag: bs4.element.Tag, footnotes: list[str]) -> None:
     elif tag.has_attr("class") and "quiet" in tag["class"]:
         tag.insert_before("*")
         tag.insert_after("*")
+
+    elif tag.has_attr("class") and "day-success" in tag["class"]:
+        tag.insert_before("**")
+        tag.insert_after("**")
+
+    elif tag.has_attr("class") and any(name in tag["class"] for name in ("share", "share-content")):
+        pass
 
     else:
         error_msg = (
@@ -543,15 +551,105 @@ def create(args: argparse.Namespace) -> None:
         (test_dir / "01.in").touch()
         (test_dir / "01.out").touch()
 
+        with (task_dir.parent / f"task{i}.out").open("a", encoding="utf-8"):
+            pass
+
     task_files_dir = Path(f"{DAY_PATH.format(year=args.year, day=args.day)}")
     with (task_files_dir / "task.in").open("w", encoding="utf-8") as f:
         f.write(get_input(args.year, args.day))
 
-    with (task_files_dir / "task1.out").open("a", encoding="utf-8"):
-        pass
 
-    with (task_files_dir / "task2.out").open("a", encoding="utf-8"):
-        pass
+def _has_final_star_button(puzzle: bs4.BeautifulSoup) -> bool:
+    """Check whether a puzzle page contains the final-star submission button.
+
+    Match its hidden part-two and answer fields rather than assuming a final day by year.
+
+    Args:
+        puzzle: The parsed Advent of Code puzzle page.
+
+    Returns:
+        Whether the page has a final-star POST form.
+    """
+    return bool(
+        puzzle.select_one(
+            'main > form[method="post"]:has(input[type="hidden"][name="level"][value="2"])'
+            ':has(input[type="hidden"][name="answer"][value="0"])'
+        )
+    )
+
+
+def _submit_final_star(year: int, day: int) -> None:
+    """Press the final-star button and save its response as Markdown.
+
+    Keep an existing completion file unchanged and report unsuccessful server responses.
+
+    Args:
+        year: The event year.
+        day: The final day.
+
+    Raises:
+        SystemExit: If the final-star button does not return a completion message.
+    """
+    response = get_response(f"{get_url(year, day)}/answer", data={"level": 2, "answer": "0"})
+    article = bs4.BeautifulSoup(response.text, "html.parser").select_one("main > article")
+    if article is None or "Congratulations!" not in article.get_text():
+        detail = article.get_text(" ", strip=True) if article else "Unrecognized response from Advent of Code."
+        message = f"Final-star submission failed: {detail}"
+        raise SystemExit(message)
+
+    task_dir = Path(TASK_PATH.format(year=year, day=day, task=2))
+    output = task_dir / "completion.md"
+    if output.exists():
+        print("Final star completed. Existing completion file was not overwritten:", output)
+        return
+
+    content = "# Completion\n\n" + convert_html_to_markdown(article).lstrip()
+    task_dir.mkdir(parents=True, exist_ok=True)
+    with output.open("x", encoding="utf-8", newline="\n") as file:
+        file.write(content)
+    print("Saved completion message:", output)
+
+
+def completion(args: argparse.Namespace) -> None:
+    """Save the final-star completion message for an already completed puzzle.
+
+    Replay the completed final-day button without changing solution or answer files.
+
+    Args:
+        args: The year and final day to capture.
+
+    Raises:
+        SystemExit: If the puzzle is incomplete, the response is unexpected, or the file exists.
+    """
+    output = Path(TASK_PATH.format(year=args.year, day=args.day, task=2)) / "completion.md"
+    if output.exists():
+        message = f"Completion file already exists: {output}"
+        raise SystemExit(message)
+
+    puzzle = bs4.BeautifulSoup(get_html(args.year, args.day), "html.parser")
+    success = puzzle.select_one("main > p.day-success")
+    if (
+        success is None
+        or "Both parts of this puzzle are complete!" not in success.get_text()
+        or not _has_final_star_button(puzzle)
+    ):
+        message = "This puzzle is not complete or does not have a final-star button; nothing was submitted."
+        raise SystemExit(message)
+    _submit_final_star(args.year, args.day)
+
+
+def completion_cli(subparsers: argparse._SubParsersAction) -> None:
+    """Configure the final-star completion capture command.
+
+    Args:
+        subparsers: The application's subcommand parser collection.
+    """
+    parser = subparsers.add_parser(
+        "completion",
+        help="Save the final-star message for an already completed puzzle.",
+    )
+    parser.add_argument("-y", "--year", type=int, required=True, help="Year of the completed event.")
+    parser.add_argument("-d", "--day", type=int, required=True, help="Final day of the completed event.")
 
 
 def create_cli(subparsers: argparse._SubParsersAction) -> None:
@@ -1161,31 +1259,51 @@ def _run_debug_tests(args: argparse.Namespace, sol_file: Path, sample_inputs: li
     return "OK" if sample_inputs else "INCOMPLETE"
 
 
-def test(args: argparse.Namespace) -> str:
-    """Run tests for a specific Advent of Code task and compare outputs.
+def _try_submit_final_star(args: argparse.Namespace, sol_file: Path) -> bool:
+    """Submit a final-star button when part-two submission is requested.
 
-    This function executes a series of input tests against a solution file, comparing the actual
-    output to the expected output. It reports the results of each test, indicating whether they
-    passed or failed, and can optionally solve the task and submit the answer if all tests pass.
+    Ordinary tasks continue through the usual solution and sample checks.
 
     Args:
-        args (argparse.Namespace): The command-line arguments containing the year, day, task, and
-            options for continuing on failure or solving the task.
+        args: The selected challenge and submission options.
+        sol_file: The normal solution file for the selected language.
 
     Returns:
-        OK if all checks pass, or INCOMPLETE if samples or a stored answer are missing.
+        Whether a final-star button was submitted.
 
     Raises:
-        FileNotFoundError: If the input or output test files do not exist.
-        subprocess.CalledProcessError: If the solution script fails to execute.
+        SystemExit: If neither a final-star button nor a solution is available.
     """
-    failure_files: list[Path] = getattr(args, "failure_files", [])
-    progress: BatchProgress | None = getattr(args, "progress", None)
+    if not args.submit or args.task != FINAL_STAR_TASK:
+        return False
+    puzzle = bs4.BeautifulSoup(get_html(args.year, args.day), "html.parser")
+    if _has_final_star_button(puzzle):
+        print(f"Submitting the final star for AOC y{args.year}/d{args.day}/t2...", flush=True)
+        _submit_final_star(args.year, args.day)
+        return True
+    if not sol_file.is_file():
+        message = "No solution file or final-star button found. Check that part two is unlocked."
+        raise SystemExit(message)
+    return False
+
+
+def _validate_test_options(args: argparse.Namespace) -> bool:
+    """Validate test options before running or submitting a solution.
+
+    Args:
+        args: The selected language and testing options.
+
+    Returns:
+        Whether debug mode is enabled.
+
+    Raises:
+        ValueError: If debug mode is combined with answer generation or submission.
+        SystemExit: If the selected language is unsupported.
+    """
     debug = getattr(args, "debug", False)
     if debug and (args.answer or args.submit):
         message = "--debug cannot be combined with --answer or --submit."
         raise ValueError(message)
-
     if args.lang not in LANG_EXTENSION:
         print(
             font_color_red("ERROR:"),
@@ -1194,12 +1312,40 @@ def test(args: argparse.Namespace) -> str:
         )
         print("For more information please run with the", font_color_blue("--help"), "flag.")
         sys.exit(1)
+    return debug
+
+
+def test(args: argparse.Namespace) -> str:
+    """Run tests for a specific Advent of Code task and compare outputs.
+
+    This function executes a series of input tests against a solution file, comparing the actual
+    output to the expected output. It reports the results of each test, indicating whether they
+    passed or failed, and can optionally solve the task and submit the answer if all tests pass.
+    For a final-star button, submission instead saves its completion message without running code.
+
+    Args:
+        args (argparse.Namespace): The command-line arguments containing the year, day, task, and
+            options for continuing on failure or solving the task.
+
+    Returns:
+        OK if all checks pass or the final-star submission succeeds, or INCOMPLETE if samples
+            or a stored answer are missing.
+
+    Raises:
+        FileNotFoundError: If the input or output test files do not exist.
+        subprocess.CalledProcessError: If the solution script fails to execute.
+    """
+    failure_files: list[Path] = getattr(args, "failure_files", [])
+    progress: BatchProgress | None = getattr(args, "progress", None)
+    debug = _validate_test_options(args)
 
     day_dir = Path(DAY_PATH.format(year=args.year, day=args.day)).absolute()
     task_dir = Path(TASK_PATH.format(year=args.year, day=args.day, task=args.task)).absolute()
     tests_dir = Path(TESTS_PATH.format(year=args.year, day=args.day, task=args.task)).absolute()
 
     sol_file = task_dir / f"main.{LANG_EXTENSION[args.lang]}"
+    if _try_submit_final_star(args, sol_file):
+        return "OK"
     sample_inputs = sorted(f for f in tests_dir.iterdir() if f.suffix == ".in") if tests_dir.exists() else []
     if debug:
         print(f"Start debugging AOC y{args.year}/d{args.day}/t{args.task}...", flush=True)
