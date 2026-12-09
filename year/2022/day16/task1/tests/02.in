@@ -1,0 +1,4 @@
+Valve AA has flow rate=0; tunnels lead to valves BB, XX
+Valve BB has flow rate=5; tunnel leads to valve AA
+Valve XX has flow rate=0; tunnels lead to valves AA, CC
+Valve CC has flow rate=10; tunnel leads to valve XX
