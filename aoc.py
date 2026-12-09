@@ -20,13 +20,13 @@ import shutil
 import signal
 import subprocess
 import sys
-from collections import defaultdict
+from collections import defaultdict, deque
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from contextlib import ExitStack, nullcontext, redirect_stderr, redirect_stdout, suppress
 from http import HTTPStatus
 from pathlib import Path
 from tempfile import TemporaryDirectory, TemporaryFile
-from time import perf_counter
+from time import perf_counter, sleep
 from typing import TYPE_CHECKING, BinaryIO, cast
 
 import bs4
@@ -41,10 +41,12 @@ DAY_PATH = "year/{year}/day{day:02}"
 TASK_PATH = DAY_PATH + "/task{task}"
 TESTS_PATH = f"{TASK_PATH}/tests"
 REQUESTS_TIMEOUT = 5  # 5 seconds
+REQUEST_INTERVAL = 1.0
 REPO_URL = "https://github.com/jromero132/advent-of-code"
 BATCH_FULL_VERBOSITY = 2
 FINAL_STAR_TASK = 2
 _batch_cancel_event: Event | None = None
+_request_times: deque[float] = deque(maxlen=1)
 
 LANG_EXTENSION = {
     "py": "py",
@@ -217,8 +219,8 @@ def get_url(year: int, day: int) -> str:
 def get_response(url: str, data: dict | None = None) -> requests.Response:
     """Fetch the HTTP response from the specified URL.
 
-    This function sends a GET request to the provided URL using a session cookie for
-    authentication. It reports unsuccessful responses and exits with a failure status.
+    Send GET or POST requests using the session cookie for authentication, spacing request
+    starts by at least one second within this process. Report unsuccessful responses and exit.
 
     Args:
         url (str): The URL to send the GET request to.
@@ -230,6 +232,12 @@ def get_response(url: str, data: dict | None = None) -> requests.Response:
     Raises:
         SystemExit: If the response status code is not 200 OK.
     """
+    if _request_times:
+        delay = REQUEST_INTERVAL - (perf_counter() - _request_times[-1])
+        if delay > 0:
+            sleep(delay)
+
+    _request_times.append(perf_counter())
     response = (
         requests.get(
             url,
@@ -500,6 +508,23 @@ def get_markdown(year: int, day: int) -> list[str]:
 
 
 def create(args: argparse.Namespace) -> None:
+    """Create one or more Advent of Code days in the requested order.
+
+    Process each distinct day once and stop if a day cannot be created.
+
+    Args:
+        args: The year, day numbers, language, and optional template path.
+    """
+    days = [args.day] if isinstance(args.day, int) else args.day
+    for day in dict.fromkeys(days):
+        day_args = argparse.Namespace(**vars(args))
+        day_args.day = day
+        print(f"Creating AOC y{args.year}/d{day}...", flush=True)
+        _create_day(day_args)
+        print(font_color_green(f"Done! Created AOC y{args.year}/d{day}."), flush=True)
+
+
+def _create_day(args: argparse.Namespace) -> None:
     """Create task directories and files for a specific Advent of Code challenge.
 
     Use the requested template or the bundled language template, replace challenge placeholders,
@@ -656,7 +681,7 @@ def create_cli(subparsers: argparse._SubParsersAction) -> None:
     """Set up the command-line interface for the 'create' command.
 
     This function configures the argument parser for the 'create' command, allowing users to
-    specify the year, day, and an optional template file when deploying the project. It ensures
+    specify the year, days, and an optional template file when deploying the project. It ensures
     that the necessary arguments are available for the command's execution.
 
     Args:
@@ -686,8 +711,10 @@ def create_cli(subparsers: argparse._SubParsersAction) -> None:
         "-d",
         "--day",
         type=int,
+        nargs="+",
+        action="extend",
         required=True,
-        help="The day of the Advent of Code challenge (e.g., 13). This option is required.",
+        help="One or more days to create (e.g., -d 1 2 3). Repeated days are created only once.",
     )
     parser.add_argument(
         "-t",

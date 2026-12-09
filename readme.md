@@ -192,10 +192,13 @@ C++ modes share `main.cpp`; switching standards does not create another solution
 Compiled solutions use temporary build directories, removed after execution.
 Selecting an older C++ standard requires source code compatible with that standard.
 
-- `create`: Create a new Advent of Code challenge.  
+- `create`: Create one or more Advent of Code days in order. Duplicate days are skipped;
+  creation stops if a day fails. Website requests within a CLI process are spaced at least
+  one second apart, including the description and input requests for each day.
   _Examples:_
   - `python aoc.py create -d 1`: It creates the Python solution for day 1 of the current year.
   - `python aoc.py create -y 2021 -d 13`: It creates the Python solution for day 13 of year 2021.
+  - `python aoc.py create -y 2022 -d 19 20 21 22 23 24`: Create six days with one command.
   - `python aoc.py create -y 2021 -d 13 -l cpp`: It creates the C++ solution for day 13 of year 2021.
   - `python aoc.py create -d 1 -l go`: It creates a Go solution.
   - `python aoc.py create -d 1 -l cs`: It creates a C# solution.
