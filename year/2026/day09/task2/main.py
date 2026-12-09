@@ -109,8 +109,10 @@ class _State:
         first, second = self._root(first), self._root(second)
         if first == second:
             return self.sizes[first] == self.total
+
         if self.sizes[first] < self.sizes[second]:
             first, second = second, first
+
         self.parent[second] = first
         self.sizes[first] += self.sizes[second]
         return True
@@ -135,6 +137,7 @@ def _possible_shapes(grid: list[str], masks: list[list[int]], i: int, j: int) ->
     for tile in TILES:
         if not (possible & tile.mask):
             continue
+
         for di, dj, direction, opposite in DIRECTIONS:
             ni, nj = i + di, j + dj
             connects = bool(tile.direction & direction)
@@ -143,6 +146,7 @@ def _possible_shapes(grid: list[str], masks: list[list[int]], i: int, j: int) ->
                     possible &= ~tile.mask
                     break
                 continue
+
             allowed = CONNECTS[opposite] if connects else ALL_SHAPES ^ CONNECTS[opposite]
             if not (masks[ni][nj] & allowed):
                 possible &= ~tile.mask
@@ -173,10 +177,12 @@ def _set_mask(
     """
     if not new_mask:
         return False
+
     i, j = position
     old_mask = state.masks[i][j]
     if old_mask == new_mask:
         return True
+
     state.masks[i][j] = new_mask
     n, m = len(grid), len(grid[0])
     for di, dj, direction, opposite in DIRECTIONS:
@@ -239,6 +245,7 @@ def _initial_state(grid: list[str], cells: list[tuple[int, int]]) -> _State | No
             ni, nj = i + di, j + dj
             if ni >= n or nj >= m or grid[ni][nj] == "#":
                 continue
+
             if (_forces(masks[i][j], direction) or _forces(masks[ni][nj], opposite)) and not state.connect(
                 i * m + j, ni * m + nj
             ):
@@ -261,6 +268,7 @@ def _is_single_loop(grid: list[str], state: _State, cells: list[tuple[int, int]]
     """
     if not cells:
         return False
+
     n, m = len(grid), len(grid[0])
     visited = {cells[0]}
     queue = deque([cells[0]])
@@ -269,15 +277,19 @@ def _is_single_loop(grid: list[str], state: _State, cells: list[tuple[int, int]]
         tile = BY_MASK.get(state.masks[i][j])
         if tile is None:
             return False
+
         for di, dj, direction, opposite in DIRECTIONS:
             if not (tile.direction & direction):
                 continue
+
             ni, nj = i + di, j + dj
             if not (0 <= ni < n and 0 <= nj < m) or grid[ni][nj] == "#":
                 return False
+
             neighbor = BY_MASK.get(state.masks[ni][nj])
             if neighbor is None or not (neighbor.direction & opposite):
                 return False
+
             if (ni, nj) not in visited:
                 visited.add((ni, nj))
                 queue.append((ni, nj))
@@ -327,6 +339,7 @@ def solve(grid: list[str]) -> int:
     if initial is None:
         message = "No single-loop solution found"
         raise ValueError(message)
+
     stack = [initial]
     while stack:
         state = stack.pop()
@@ -340,10 +353,12 @@ def solve(grid: list[str]) -> int:
         for tile in reversed(TILES):
             if not (state.masks[i][j] & tile.mask):
                 continue
+
             trial = state.copy()
             queue: deque[tuple[int, int]] = deque()
             if _set_mask(grid, trial, choice, tile.mask, queue) and _propagate(grid, trial, queue):
                 stack.append(trial)
+
     message = "No single-loop solution found"
     raise ValueError(message)
 

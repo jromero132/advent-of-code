@@ -58,6 +58,7 @@ def crosses_in_area(first: Hailstone, second: Hailstone, lower: int, upper: int)
     second_time = dx * vy1 - dy * vx1
     if denominator < 0:
         denominator, first_time, second_time = -denominator, -first_time, -second_time
+
     if first_time < 0 or second_time < 0:
         return False
 

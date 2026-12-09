@@ -98,6 +98,7 @@ def add_equation(basis: dict[int, list[Fraction]], equation: list[int]) -> None:
             message = "Hailstone equations are inconsistent"
             raise ValueError(message)
         return
+
     factor = row[pivot]
     basis[pivot] = [value / factor for value in row]
 
@@ -123,11 +124,13 @@ def collides(rock: Hailstone, hailstone: Hailstone) -> bool:
         if speed == 0:
             if distance != 0:
                 return False
+
         else:
             current = Fraction(distance, speed)
             if current < 0 or (time is not None and current != time):
                 return False
             time = current
+
     return True
 
 
@@ -150,8 +153,10 @@ def find_rock(hailstones: list[Hailstone]) -> Hailstone:
     for hailstone in hailstones[1:]:
         for equation in pair_equations(hailstones[0], hailstone):
             add_equation(basis, equation)
+
         if len(basis) == VARIABLES:
             break
+
     if len(basis) < VARIABLES:
         message = "Hailstone equations do not uniquely determine the rock"
         raise ValueError(message)
@@ -160,6 +165,7 @@ def find_rock(hailstones: list[Hailstone]) -> Hailstone:
     for pivot in reversed(range(VARIABLES)):
         row = basis[pivot]
         solution[pivot] = row[-1] - sum(row[i] * solution[i] for i in range(pivot + 1, VARIABLES))
+
     if any(value.denominator != 1 for value in solution):
         message = "Rock position and velocity must be integers"
         raise ValueError(message)
@@ -169,6 +175,7 @@ def find_rock(hailstones: list[Hailstone]) -> Hailstone:
     if not all(collides(rock, hailstone) for hailstone in hailstones):
         message = "Rock does not collide with every hailstone in the future"
         raise ValueError(message)
+
     return rock
 
 

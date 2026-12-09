@@ -28,11 +28,13 @@ def parse_graph(lines: list[str]) -> Graph:
     for line in lines:
         if not line.strip():
             continue
+
         component, neighbors = line.split(":")
         graph.setdefault(component, set())
         for neighbor in neighbors.split():
             graph[component].add(neighbor)
             graph.setdefault(neighbor, set()).add(component)
+
     return graph
 
 
@@ -95,9 +97,11 @@ def solve(graph: Graph) -> int:
         for target in graph:
             if target == source:
                 continue
+
             group = find_cut(graph, source, target)
             if group is not None:
                 return len(group) * (len(graph) - len(group))
+
     message = "No three-wire minimum cut found"
     raise ValueError(message)
 

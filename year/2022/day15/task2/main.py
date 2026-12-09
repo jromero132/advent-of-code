@@ -29,6 +29,7 @@ def parse_report(lines: list[str]) -> list[Sensor]:
     for line in lines:
         if not line.strip():
             continue
+
         x, y, bx, by = map(int, re.findall(r"-?\d+", line))
         sensors.append((x, y, abs(x - bx) + abs(y - by)))
     return sensors
@@ -61,8 +62,10 @@ def find_beacon(sensors: list[Sensor], limit: int) -> tuple[int, int]:
     candidates = {(0, 0), (0, limit), (limit, 0), (limit, limit)}
     for diagonal in rising:
         candidates.update(((0, diagonal), (limit, diagonal - limit), (diagonal, 0), (diagonal - limit, limit)))
+
     for diagonal in falling:
         candidates.update(((0, -diagonal), (limit, limit - diagonal), (diagonal, 0), (diagonal + limit, limit)))
+
     for total in rising:
         for difference in falling:
             x, y = (total + difference) // 2, (total - difference) // 2

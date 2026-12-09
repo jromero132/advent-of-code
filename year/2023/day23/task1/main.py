@@ -43,6 +43,7 @@ def follow_corridor(
         following = options[0] if options[1] == previous else options[1]
         if following not in moves[current]:
             return None
+
         previous, current = current, following
         distance += 1
     return current, distance
@@ -78,6 +79,7 @@ def build_graph(grid: list[str], *, slippery: bool) -> tuple[Graph, int, int]:
         direction = SLOPES.get(grid[point[0]][point[1]]) if slippery else None
         if direction is None:
             moves[point] = adjacent
+
         else:
             target = (point[0] + direction[0], point[1] + direction[1])
             moves[point] = [target] if target in adjacent else []
@@ -93,6 +95,7 @@ def build_graph(grid: list[str], *, slippery: bool) -> tuple[Graph, int, int]:
                 target, distance = result
                 if target != point:
                     graph[indices[point]].append((indices[target], distance))
+
     return graph, indices[start], indices[end]
 
 
@@ -119,13 +122,16 @@ def longest_hike(graph: Graph, start: int, end: int) -> int:
         if node == end:
             best = max(best, distance)
             continue
+
         for neighbor, length in graph[node]:
             bit = 1 << neighbor
             if not (visited & bit):
                 stack.append((neighbor, visited | bit, distance + length))
+
     if best < 0:
         message = "No hike reaches the destination."
         raise ValueError(message)
+
     return best
 
 

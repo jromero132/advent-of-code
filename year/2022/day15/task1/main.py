@@ -29,6 +29,7 @@ def parse_report(lines: list[str]) -> tuple[list[Sensor], set[tuple[int, int]]]:
     for line in lines:
         if not line.strip():
             continue
+
         x, y, bx, by = map(int, re.findall(r"-?\d+", line))
         sensors.append((x, y, abs(x - bx) + abs(y - by)))
         beacons.add((bx, by))
@@ -59,8 +60,10 @@ def count_excluded(sensors: list[Sensor], beacons: set[tuple[int, int]], row: in
     for start, end in sorted(intervals):
         if right is None or start > right + 1:
             total += end - start + 1
+
         elif end > right:
             total += end - right
+
         right = end if right is None else max(right, end)
     return total - sum(by == row for _, by in beacons)
 

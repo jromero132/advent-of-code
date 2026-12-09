@@ -25,14 +25,18 @@ def get_shortest_sequence_len(sequence: str) -> int:
             for i in range(min(length, len(sequence) - idx)):
                 if sequence[idx + i] == "?":
                     continue
+
                 if sequence[idx + i] != pattern[i]:
                     if pattern[i] == "?":
                         pattern[i] = sequence[idx + i]
                         continue
+
                     equal = False
                     break
+
             if not equal:
                 break
+
         else:
             return length
 
