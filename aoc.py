@@ -538,12 +538,12 @@ def create(args: argparse.Namespace) -> None:
     for i, md in enumerate(mds, start=1):
         task_dir = Path(TASK_PATH.format(year=args.year, day=args.day, task=i))
         task_dir.mkdir(parents=True, exist_ok=True)
-        with Path(task_dir / "description.md").open("w", encoding="utf-8") as f:
+        with Path(task_dir / "description.md").open("w", encoding="utf-8", newline="\n") as f:
             f.write(md)
 
         code_content = template_content.replace("`task`", str(i))
         if not (py_file := task_dir / f"main.{LANG_EXTENSION[args.lang]}").exists():
-            with py_file.open("w", encoding="utf-8") as f:
+            with py_file.open("w", encoding="utf-8", newline="\n") as f:
                 f.write(code_content)
 
         test_dir = Path(TESTS_PATH.format(year=args.year, day=args.day, task=i))
@@ -551,11 +551,11 @@ def create(args: argparse.Namespace) -> None:
         (test_dir / "01.in").touch()
         (test_dir / "01.out").touch()
 
-        with (task_dir.parent / f"task{i}.out").open("a", encoding="utf-8"):
+        with (task_dir.parent / f"task{i}.out").open("a", encoding="utf-8", newline="\n"):
             pass
 
     task_files_dir = Path(f"{DAY_PATH.format(year=args.year, day=args.day)}")
-    with (task_files_dir / "task.in").open("w", encoding="utf-8") as f:
+    with (task_files_dir / "task.in").open("w", encoding="utf-8", newline="\n") as f:
         f.write(get_input(args.year, args.day))
 
 
@@ -1191,7 +1191,7 @@ def _generate_answer(args: argparse.Namespace, sol_file: Path, day_dir: Path) ->
         progress.start_test(day_dir / "task.in")
 
     ans_decoded = get_code_output(sol_file, day_dir / "task.in", args.lang, progress).decode("utf-8")
-    with Path(day_dir / f"task{args.task}.out").open("w", encoding="utf-8") as f:
+    with Path(day_dir / f"task{args.task}.out").open("w", encoding="utf-8", newline="\n") as f:
         f.write(ans_decoded)
         f.write("\n")
 
