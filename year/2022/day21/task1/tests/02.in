@@ -1,0 +1,5 @@
+root: left + goal
+left: cons - humn
+cons: 10
+humn: 3
+goal: 4
