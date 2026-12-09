@@ -1,0 +1,14 @@
+0: 8 11
+8: 42
+11: 42 31
+42: "a"
+31: "b"
+
+aab
+aaab
+aaaabb
+aaaaabbb
+ab
+aabb
+aabx
+aaaaaaaabbbbbbb
