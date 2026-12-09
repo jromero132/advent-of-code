@@ -302,22 +302,35 @@ def submit_answer(year: int, day: int, task: int, answer: str) -> int:
         answer (str): The answer to be submitted.
 
     Returns:
-        int: 0 if the answer is wrong, 1 if the answer if correct and -1 if the problem was already
+        int: 0 if the answer is wrong, 1 if the answer is correct and -1 if the problem was already
             solved.
+
+    Raises:
+        SystemExit: If the server returns another submission response.
     """
     response = get_response(
         f"{get_url(year, day)}/answer",
         data={"level": task, "answer": answer},
     ).text
 
-    return (
-        1
-        if "That's the right answer!" in response
-        else -1
-        if "Both parts of this puzzle are complete!" in response
-        or ("The first half of this puzzle is complete!" in response and task == 1)
-        else 0
-    )
+    if "That's the right answer!" in response:
+        return 1
+    if "That's not the right answer" in response:
+        return 0
+    if "Both parts of this puzzle are complete!" in response or (
+        "The first half of this puzzle is complete!" in response and task == 1
+    ):
+        return -1
+    if "You don't seem to be solving the right level" in response:
+        puzzle = bs4.BeautifulSoup(get_html(year, day), "html.parser")
+        answers = [p for p in puzzle.find_all("p") if p.get_text(strip=True).startswith("Your puzzle answer was")]
+        if len(answers) >= task:
+            return -1
+
+    article = bs4.BeautifulSoup(response, "html.parser").find("article")
+    detail = article.get_text(" ", strip=True) if article else "Unrecognized response from Advent of Code."
+    message = f"Submission failed: {detail}"
+    raise SystemExit(message)
 
 
 # Simplification of https://github.com/dlon/html2markdown/blob/master/html2markdown.py
