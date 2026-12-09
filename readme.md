@@ -194,7 +194,10 @@ Selecting an older C++ standard requires source code compatible with that standa
 
 - `create`: Create one or more Advent of Code days in order. Duplicate days are skipped;
   creation stops if a day fails. Website requests within a CLI process are spaced at least
-  one second apart, including the description and input requests for each day.
+  one second apart, including description, input, and final-star requests.
+  For a final-star button, creation automatically presses it and saves its response as
+  `task2/completion.md`, without solution, test, or answer files. Existing completion files
+  are preserved without pressing the button again.
   _Examples:_
   - `python aoc.py create -d 1`: It creates the Python solution for day 1 of the current year.
   - `python aoc.py create -y 2021 -d 13`: It creates the Python solution for day 13 of year 2021.

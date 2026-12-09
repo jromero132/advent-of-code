@@ -485,7 +485,7 @@ def convert_html_to_markdown(tag: bs4.element.Tag) -> str:
     return content
 
 
-def get_markdown(year: int, day: int) -> list[str]:
+def get_markdown(year: int, day: int, *, puzzle: bs4.BeautifulSoup | None = None) -> list[str]:
     """Retrieve and converts the articles of a specific Advent of Code challenge to Markdown.
 
     This function fetches the HTML content for the given year and day, parses it to extract the
@@ -495,11 +495,12 @@ def get_markdown(year: int, day: int) -> list[str]:
     Args:
         year (int): The year of the Advent of Code challenge.
         day (int): The day of the Advent of Code challenge.
+        puzzle: An already fetched puzzle page, if available.
 
     Returns:
         list[str]: A list of Markdown representations of the articles.
     """
-    soup = bs4.BeautifulSoup(get_html(year, day), features="html.parser")
+    soup = bs4.BeautifulSoup(get_html(year, day), features="html.parser") if puzzle is None else puzzle
     if soup.body is None or soup.body.main is None:
         return []
 
@@ -529,6 +530,7 @@ def _create_day(args: argparse.Namespace) -> None:
 
     Use the requested template or the bundled language template, replace challenge placeholders,
     and write descriptions and input data into the appropriate year, day and task directories.
+    Final-star buttons automatically save their completion message without coding scaffolding.
 
     Args:
         args (argparse.Namespace): The command-line arguments containing the year, day, and
@@ -536,7 +538,7 @@ def _create_day(args: argparse.Namespace) -> None:
 
     Raises:
         FileNotFoundError: If the specified template file does not exist.
-        SystemExit: If the language is unsupported or no puzzle articles are available.
+        SystemExit: If the language is unsupported, articles are missing, or capture fails.
     """
     if args.lang not in LANG_EXTENSION:
         print(
@@ -555,7 +557,9 @@ def _create_day(args: argparse.Namespace) -> None:
         template_content = template_content.replace("`year`", str(args.year))
         template_content = template_content.replace("`day`", str(args.day))
 
-    mds = get_markdown(args.year, args.day)
+    puzzle = bs4.BeautifulSoup(get_html(args.year, args.day), "html.parser")
+    final_star = _has_final_star_button(puzzle)
+    mds = get_markdown(args.year, args.day, puzzle=puzzle)
     if not mds:
         print(font_color_red("ERROR:"), "No puzzle articles found. Check the year, day and AOC_COOKIE.")
         sys.exit(1)
@@ -565,6 +569,11 @@ def _create_day(args: argparse.Namespace) -> None:
         task_dir.mkdir(parents=True, exist_ok=True)
         with Path(task_dir / "description.md").open("w", encoding="utf-8", newline="\n") as f:
             f.write(md)
+
+        if i == FINAL_STAR_TASK and final_star:
+            print("Part two is a final-star button; capturing its completion message...", flush=True)
+            _submit_final_star(args.year, args.day)
+            continue
 
         code_content = template_content.replace("`task`", str(i))
         if not (py_file := task_dir / f"main.{LANG_EXTENSION[args.lang]}").exists():
@@ -606,7 +615,7 @@ def _has_final_star_button(puzzle: bs4.BeautifulSoup) -> bool:
 def _submit_final_star(year: int, day: int) -> None:
     """Press the final-star button and save its response as Markdown.
 
-    Keep an existing completion file unchanged and report unsuccessful server responses.
+    Skip the request if a completion file already exists and report unsuccessful server responses.
 
     Args:
         year: The event year.
@@ -615,18 +624,18 @@ def _submit_final_star(year: int, day: int) -> None:
     Raises:
         SystemExit: If the final-star button does not return a completion message.
     """
+    task_dir = Path(TASK_PATH.format(year=year, day=day, task=2))
+    output = task_dir / "completion.md"
+    if output.exists():
+        print("Existing completion file was not overwritten:", output)
+        return
+
     response = get_response(f"{get_url(year, day)}/answer", data={"level": 2, "answer": "0"})
     article = bs4.BeautifulSoup(response.text, "html.parser").select_one("main > article")
     if article is None or "Congratulations!" not in article.get_text():
         detail = article.get_text(" ", strip=True) if article else "Unrecognized response from Advent of Code."
         message = f"Final-star submission failed: {detail}"
         raise SystemExit(message)
-
-    task_dir = Path(TASK_PATH.format(year=year, day=day, task=2))
-    output = task_dir / "completion.md"
-    if output.exists():
-        print("Final star completed. Existing completion file was not overwritten:", output)
-        return
 
     content = "# Completion\n\n" + convert_html_to_markdown(article).lstrip()
     task_dir.mkdir(parents=True, exist_ok=True)
