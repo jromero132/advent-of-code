@@ -12,9 +12,7 @@ import sys
 def main() -> None:
     """Main entry point.
 
-    Reads a comma-separated list of lengths from standard input, performs the knot hash algorithm
-    on an array of length 5 or 256 depending on the input, and prints the product of the first two
-    elements.
+    Apply one knot-hash round and print the product of the first two elements.
     """
     array_len_in_sample = 5
 

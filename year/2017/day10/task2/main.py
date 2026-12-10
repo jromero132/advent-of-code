@@ -14,8 +14,7 @@ from operator import xor
 def main() -> None:
     """Main entry point.
 
-    Reads input from standard input, performs the knot hash algorithm on an array of length 5 or
-    256 depending on the input, and prints the resulting dense hash as a hexadecimal string.
+    Perform 64 knot-hash rounds and print the dense hash in hexadecimal.
     """
     array_len_in_sample = 5
 
