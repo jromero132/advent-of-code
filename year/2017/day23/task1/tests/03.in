@@ -1,0 +1,4 @@
+set a 0
+mul a 4
+jnz a 2
+mul a 7

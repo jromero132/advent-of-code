@@ -1,0 +1,4 @@
+set a 1
+mul a 2
+mul a 3
+set b 0

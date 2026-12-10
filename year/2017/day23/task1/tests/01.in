@@ -1,0 +1,6 @@
+set a 2
+mul a a
+sub a 1
+jnz a 2
+mul a 3
+mul a 4

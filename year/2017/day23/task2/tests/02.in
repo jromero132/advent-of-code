@@ -1,0 +1,5 @@
+set a 2
+mul a 2
+jnz a 2
+sub h -1
+set h 7
