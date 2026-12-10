@@ -1,0 +1,4 @@
+set a 5
+snd a
+set a 1
+rcv a
