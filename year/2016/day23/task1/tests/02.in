@@ -1,0 +1,3 @@
+cpy 3 a
+inc a
+dec a
