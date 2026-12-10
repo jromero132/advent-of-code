@@ -1,0 +1,6 @@
+root@grid# df -h
+Filesystem Size Used Avail Use%
+/dev/grid/node-x0-y0 10T 7T 3T 70%
+/dev/grid/node-x1-y0 10T 2T 8T 20%
+/dev/grid/node-x0-y1 10T 0T 10T 0%
+/dev/grid/node-x1-y1 10T 8T 2T 80%
