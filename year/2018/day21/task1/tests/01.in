@@ -1,0 +1,4 @@
+#ip 5
+seti 42 0 1
+eqrr 0 1 2
+seti 0 0 5
