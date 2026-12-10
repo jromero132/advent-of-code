@@ -1,0 +1,5 @@
+inc b
+jie b, +2
+inc b
+jmp +2
+tpl b
