@@ -1,0 +1,10 @@
+cpy 3 b
+cpy -3 c
+inc c
+dec b
+jnz b -2
+out c
+inc c
+out c
+dec c
+jnz 1 -4

@@ -1,0 +1,9 @@
+cpy a b
+dec b
+jnz b 4
+out 0
+out 1
+jnz 1 0
+out 0
+out 1
+jnz 1 -2
