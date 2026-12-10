@@ -21,6 +21,8 @@ def main() -> None:
     bots, outputs, instructions, queue = defaultdict(list), {}, {}, []
     for line in sys.stdin:
         lp = line.split()  # lp: line_parts
+        if not lp:
+            continue
         if lp[0] == "value":
             bot = int(lp[-1])
             bots[bot].append(int(lp[1]))
