@@ -1,0 +1,5 @@
+cpy 1 a
+inc a
+dec a
+jnz a 2
+inc a
