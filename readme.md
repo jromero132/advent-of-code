@@ -1,4 +1,4 @@
-# 🎄 Advent of Code Solutions <!-- sum of stars 1: begin -->(⭐ 304)<!-- sum of stars 1: end --> and CLI 🎄
+# 🎄 Advent of Code Solutions <!-- sum of stars 1: begin -->(⭐ 544)<!-- sum of stars 1: end --> and CLI 🎄
 
 <a id="advent-of-code-solutions"></a>
 
@@ -12,23 +12,23 @@
 ---
 
 <!-- Badges of stars: begin -->
-[![AoC 2015](https://img.shields.io/badge/2015-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2015)
-[![AoC 2016](https://img.shields.io/badge/2016-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2016)
-[![AoC 2017](https://img.shields.io/badge/2017-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2017)
-[![AoC 2018](https://img.shields.io/badge/2018-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2018)
-[![AoC 2019](https://img.shields.io/badge/2019-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2019)
-[![AoC 2020](https://img.shields.io/badge/2020-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2020)  
-[![AoC 2021](https://img.shields.io/badge/2021-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2021)
-[![AoC 2022](https://img.shields.io/badge/2022-⭐%2028-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2022)
-[![AoC 2023](https://img.shields.io/badge/2023-⭐%2044-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2023)
+[![AoC 2015](https://img.shields.io/badge/2015-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2015)
+[![AoC 2016](https://img.shields.io/badge/2016-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2016)
+[![AoC 2017](https://img.shields.io/badge/2017-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2017)
+[![AoC 2018](https://img.shields.io/badge/2018-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2018)
+[![AoC 2019](https://img.shields.io/badge/2019-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2019)
+[![AoC 2020](https://img.shields.io/badge/2020-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2020)  
+[![AoC 2021](https://img.shields.io/badge/2021-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2021)
+[![AoC 2022](https://img.shields.io/badge/2022-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2022)
+[![AoC 2023](https://img.shields.io/badge/2023-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2023)
 [![AoC 2024](https://img.shields.io/badge/2024-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2024)
 [![AoC 2025](https://img.shields.io/badge/2025-⭐%2024-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2025)
-[![AoC 2026](https://img.shields.io/badge/2026-⭐%2018-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2026)  
+[![AoC 2026](https://img.shields.io/badge/2026-⭐%2020-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2026)  
 <!-- Badges of stars: end -->
 
 ---
 
-This project contains all my solutions <!-- sum of stars 2: begin -->(⭐ 304)<!-- sum of stars 2: end --> for
+This project contains all my solutions <!-- sum of stars 2: begin -->(⭐ 544)<!-- sum of stars 2: end --> for
 [Advent of Code](https://adventofcode.com/) challenges.
 
 > [!TIP]
@@ -85,18 +85,18 @@ Run `python vscode_tasks/update_readme_stars.py` to refresh them.
 <!-- Table summary of years: begin -->
 | Year | Stars | Advent of Code Link |
 | :--: | :---: | :--: |
-| [2015](year/2015) | ⭐️20  | https://adventofcode.com/2015 |
-| [2016](year/2016) | ⭐️20  | https://adventofcode.com/2016 |
-| [2017](year/2017) | ⭐️20  | https://adventofcode.com/2017 |
-| [2018](year/2018) | ⭐️20  | https://adventofcode.com/2018 |
-| [2019](year/2019) | ⭐️20  | https://adventofcode.com/2019 |
-| [2020](year/2020) | ⭐️20  | https://adventofcode.com/2020 |
-| [2021](year/2021) | ⭐️20  | https://adventofcode.com/2021 |
-| [2022](year/2022) | ⭐️28  | https://adventofcode.com/2022 |
-| [2023](year/2023) | ⭐️44  | https://adventofcode.com/2023 |
+| [2015](year/2015) | ⭐️50  | https://adventofcode.com/2015 |
+| [2016](year/2016) | ⭐️50  | https://adventofcode.com/2016 |
+| [2017](year/2017) | ⭐️50  | https://adventofcode.com/2017 |
+| [2018](year/2018) | ⭐️50  | https://adventofcode.com/2018 |
+| [2019](year/2019) | ⭐️50  | https://adventofcode.com/2019 |
+| [2020](year/2020) | ⭐️50  | https://adventofcode.com/2020 |
+| [2021](year/2021) | ⭐️50  | https://adventofcode.com/2021 |
+| [2022](year/2022) | ⭐️50  | https://adventofcode.com/2022 |
+| [2023](year/2023) | ⭐️50  | https://adventofcode.com/2023 |
 | [2024](year/2024) | ⭐️50  | https://adventofcode.com/2024 |
 | [2025](year/2025) | ⭐️24  | https://adventofcode.com/2025 |
-| [2026](year/2026) | ⭐️18  | https://adventofcode.com/2026 |
+| [2026](year/2026) | ⭐️20  | https://adventofcode.com/2026 |
 <!-- Table summary of years: end -->
 
 ## Features
