@@ -1,4 +1,5 @@
 // Copyright (c) 2025 - Jose A. Romero (jromero132)
+// Compatible with C++17
 
 /*
  * Advent of Code 2025 - Day 3, Task 1
