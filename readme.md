@@ -383,6 +383,7 @@ These are additional implementations alongside the Python solutions:
 | --- | --- | --- |
 | [2024](year/2024) | C++ | 01-03 |
 | [2025](year/2025) | C++ | 01-05 |
+| [2026](year/2026) | C++ | 01 |
 <!-- Additional languages: end -->
 
 The table updates automatically when solution files change. `ALL` means every day of that year's
