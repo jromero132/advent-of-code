@@ -186,18 +186,25 @@ Supported language options (`-l` / `--language`):
 | C++98 | `cpp98`, `c++98` | G++ with `-std=c++98` |
 | C++11 | `cpp11`, `c++11` | G++ with `-std=c++11` |
 | C++14 | `cpp14`, `c++14` | G++ with `-std=c++14` |
+| C++17 | `cpp17`, `c++17` | G++ with `-std=c++17` |
 | C++20 | `cpp20`, `c++20` | G++ with `-std=c++20` |
 | C# | `cs`, `c#`, `csharp` | .NET SDK 10+ (file-based apps) |
 | Go | `go` | Go |
 
 Install the selected toolchain and ensure its executable is on `PATH`.
 C++ modes share `main.cpp`; switching standards does not create another solution file.
+Creating a C++ solution with an explicit standard adds a compatibility comment to the starter.
+The comment does not select or enforce the compiler standard; pass the language option when testing.
 Compiled solutions use temporary build directories, removed after execution.
 Selecting an older C++ standard requires source code compatible with that standard.
 
 - `create`: Create one or more Advent of Code days in order. Duplicate days are skipped;
-  creation stops if a day fails. Website requests within a CLI process are spaced at least
-  one second apart, including description, input, and final-star requests.
+  creation stops if a day fails. Existing descriptions and input are reused; missing files are
+  downloaded. If part 2's description is missing and a part 1 solution file exists, it checks
+  the website for part 2; even an unchanged starter file counts, so it may check again on later
+  runs. Use `--refresh` to download existing descriptions again. Input, solutions, tests and
+  answers are preserved. Website requests within a CLI process are spaced at least one second
+  apart, including description, input, and final-star requests.
   For a final-star button, creation automatically presses it and saves its response as
   `task2/completion.md`, without solution, test, or answer files. Existing completion files
   are preserved without pressing the button again.
@@ -206,6 +213,8 @@ Selecting an older C++ standard requires source code compatible with that standa
   - `python aoc.py create -y 2021 -d 13`: It creates the Python solution for day 13 of year 2021.
   - `python aoc.py create -y 2022 -d 19 20 21 22 23 24`: Create six days with one command.
   - `python aoc.py create -y 2021 -d 13 -l cpp`: It creates the C++ solution for day 13 of year 2021.
+  - `python aoc.py create -y 2026 -d 1 -l cpp17`: Create C++ solution files for day 1 of 2026.
+  - `python aoc.py create -y 2021 -d 13 --refresh`: Refresh descriptions and create any newly unlocked part.
   - `python aoc.py create -d 1 -l go`: It creates a Go solution.
   - `python aoc.py create -d 1 -l cs`: It creates a C# solution.
 
@@ -219,6 +228,8 @@ Selecting an older C++ standard requires source code compatible with that standa
 - `test`: Run tests for one Advent of Code challenge.  
   Compare complete sample outputs and, when available, the stored personal answer. Fill each
   `tests/*.out` file with the full expected output, including every line of visual answers.
+  Compiled solutions are built once per run and reused for all inputs; temporary builds are removed
+  afterward.
   _Examples:_
   - `python aoc.py test -d 1`: Test Python task 1 of day 1 of the current year.
   - `python aoc.py test -y 2017 -d 8`: Test an included Python solution (task 1).
@@ -232,6 +243,7 @@ Selecting an older C++ standard requires source code compatible with that standa
     response as `task2/completion.md`.
   - `python aoc.py test -d 1 -l c`: It compiles and tests the C solution.
   - `python aoc.py test -d 1 -l cpp20`: It compiles and tests `main.cpp` using C++20.
+  - `python aoc.py test -y 2026 -d 1 -l cpp17`: Compile and test part 1 using C++17.
   - `python aoc.py test -d 1 -l go`: It builds and tests the Go solution.
   - `python aoc.py test -d 1 -l cs`: It builds and tests the C# solution.
 
@@ -256,6 +268,7 @@ Selecting an older C++ standard requires source code compatible with that standa
   - `python aoc.py testall -y 2025 -t 1`: Run only task 1 from 2025.
   - `python aoc.py testall -y 2025 -d 1 -l py`: Run only Python solutions for day 1 of 2025.
   - `python aoc.py testall -l cpp20`: Run all C++ solutions using C++20.
+  - `python aoc.py testall -l cpp17`: Run all C++ solutions using C++17.
   - `python aoc.py testall -j 1`: Run solutions sequentially.
   - `python aoc.py testall -j 4`: Run up to four solutions concurrently in separate processes.
   - `python aoc.py testall -v`: Show one `yXXXX/dX/tX -> RESULT [language]` line per solution and totals.

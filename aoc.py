@@ -59,6 +59,8 @@ LANG_EXTENSION = {
     "c++11": "cpp",
     "cpp14": "cpp",
     "c++14": "cpp",
+    "cpp17": "cpp",
+    "c++17": "cpp",
     "cpp20": "cpp",
     "c++20": "cpp",
     "c": "c",
@@ -514,7 +516,7 @@ def create(args: argparse.Namespace) -> None:
     Process each distinct day once and stop if a day cannot be created.
 
     Args:
-        args: The year, day numbers, language, and optional template path.
+        args: The year, day numbers, language, template path, and description refresh option.
     """
     days = [args.day] if isinstance(args.day, int) else args.day
     for day in dict.fromkeys(days):
@@ -525,11 +527,77 @@ def create(args: argparse.Namespace) -> None:
         print(font_color_green(f"Done! Created AOC y{args.year}/d{day}."), flush=True)
 
 
+def _update_descriptions(args: argparse.Namespace, task_dirs: list[Path], descriptions: list[Path]) -> bool:
+    """Fetch missing descriptions or check for an unlocked part two.
+
+    Args:
+        args: The selected year, day, and optional refresh flag.
+        task_dirs: The part-one and part-two directories.
+        descriptions: The paths to their corresponding descriptions.
+
+    Returns:
+        Whether the puzzle has a final-star button or a saved completion message.
+
+    Raises:
+        SystemExit: If a requested puzzle page contains no articles.
+    """
+    refresh = getattr(args, "refresh", False)
+    part_one_exists = any((task_dirs[0] / f"main.{extension}").is_file() for extension in set(LANG_EXTENSION.values()))
+    needs_page = (
+        refresh
+        or not descriptions[0].is_file()
+        or (not descriptions[1].is_file() and (task_dirs[1].is_dir() or part_one_exists))
+    )
+    final_star = (task_dirs[1] / "completion.md").is_file()
+    if needs_page:
+        puzzle = bs4.BeautifulSoup(get_html(args.year, args.day), "html.parser")
+        final_star = final_star or _has_final_star_button(puzzle)
+        mds = get_markdown(args.year, args.day, puzzle=puzzle)
+        if not mds:
+            print(font_color_red("ERROR:"), "No puzzle articles found. Check the year, day and AOC_COOKIE.")
+            sys.exit(1)
+        for description, md in zip(descriptions, mds, strict=False):
+            if refresh or not description.exists():
+                description.parent.mkdir(parents=True, exist_ok=True)
+                with description.open("w" if refresh else "x", encoding="utf-8", newline="\n") as file:
+                    file.write(md)
+    return final_star
+
+
+def _read_solution_template(args: argparse.Namespace) -> str:
+    """Read the selected template and fill its year, day, and C++ standard.
+
+    Args:
+        args: The selected year, day, language, and optional template path.
+
+    Returns:
+        The template with placeholders replaced, except for the task number.
+
+    Raises:
+        FileNotFoundError: If the selected template does not exist.
+    """
+    if not args.template:
+        args.template = f"templates/template.{LANG_EXTENSION[args.lang]}"
+
+    with Path(args.template).open(encoding="utf-8") as f:
+        template_content = f.read().replace("`copyright_year`", str(dt.datetime.now(tz=dt.UTC).year))
+        template_content = template_content.replace("`year`", str(args.year))
+        template_content = template_content.replace("`day`", str(args.day))
+        if LANG_EXTENSION[args.lang] == "cpp":
+            standard = args.lang.removeprefix("cpp").removeprefix("c++")
+            label = f"// Compatible with C++{standard}\n" if standard else ""
+            marker = "// `cpp_standard`\n"
+            if marker in template_content:
+                template_content = template_content.replace(marker, label)
+            elif label:
+                template_content = label + template_content
+    return template_content
+
+
 def _create_day(args: argparse.Namespace) -> None:
     """Create task directories and files for a specific Advent of Code challenge.
 
-    Use the requested template or the bundled language template, replace challenge placeholders,
-    and write descriptions and input data into the appropriate year, day and task directories.
+    Reuse existing descriptions and input; check for missing or explicitly refreshed descriptions.
     Final-star buttons automatically save their completion message without coding scaffolding.
 
     Args:
@@ -549,30 +617,29 @@ def _create_day(args: argparse.Namespace) -> None:
         print("For more information please run with the", font_color_blue("--help"), "flag.")
         sys.exit(1)
 
-    if not args.template:
-        args.template = f"templates/template.{LANG_EXTENSION[args.lang]}"
+    template_content = _read_solution_template(args)
 
-    with Path(args.template).open(encoding="utf-8") as f:
-        template_content = f.read().replace("`copyright_year`", str(dt.datetime.now(tz=dt.UTC).year))
-        template_content = template_content.replace("`year`", str(args.year))
-        template_content = template_content.replace("`day`", str(args.day))
+    day_dir = Path(DAY_PATH.format(year=args.year, day=args.day))
+    task_dirs = [Path(TASK_PATH.format(year=args.year, day=args.day, task=i)) for i in (1, 2)]
+    descriptions = [task_dir / "description.md" for task_dir in task_dirs]
+    final_star = _update_descriptions(args, task_dirs, descriptions)
 
-    puzzle = bs4.BeautifulSoup(get_html(args.year, args.day), "html.parser")
-    final_star = _has_final_star_button(puzzle)
-    mds = get_markdown(args.year, args.day, puzzle=puzzle)
-    if not mds:
-        print(font_color_red("ERROR:"), "No puzzle articles found. Check the year, day and AOC_COOKIE.")
-        sys.exit(1)
+    input_path = day_dir / "task.in"
+    if not input_path.exists():
+        input_data = get_input(args.year, args.day)
+        day_dir.mkdir(parents=True, exist_ok=True)
+        with input_path.open("x", encoding="utf-8", newline="\n") as file:
+            file.write(input_data)
 
-    for i, md in enumerate(mds, start=1):
-        task_dir = Path(TASK_PATH.format(year=args.year, day=args.day, task=i))
+    for i, (task_dir, description) in enumerate(zip(task_dirs, descriptions, strict=True), start=1):
+        if not description.is_file():
+            continue
         task_dir.mkdir(parents=True, exist_ok=True)
-        with Path(task_dir / "description.md").open("w", encoding="utf-8", newline="\n") as f:
-            f.write(md)
 
         if i == FINAL_STAR_TASK and final_star:
-            print("Part two is a final-star button; capturing its completion message...", flush=True)
-            _submit_final_star(args.year, args.day)
+            if not (task_dir / "completion.md").exists():
+                print("Part two is a final-star button; capturing its completion message...", flush=True)
+                _submit_final_star(args.year, args.day)
             continue
 
         code_content = template_content.replace("`task`", str(i))
@@ -587,10 +654,6 @@ def _create_day(args: argparse.Namespace) -> None:
 
         with (task_dir.parent / f"task{i}.out").open("a", encoding="utf-8", newline="\n"):
             pass
-
-    task_files_dir = Path(f"{DAY_PATH.format(year=args.year, day=args.day)}")
-    with (task_files_dir / "task.in").open("w", encoding="utf-8", newline="\n") as f:
-        f.write(get_input(args.year, args.day))
 
 
 def _has_final_star_button(puzzle: bs4.BeautifulSoup) -> bool:
@@ -733,6 +796,11 @@ def create_cli(subparsers: argparse._SubParsersAction) -> None:
             "Specify an optional template file to use as the starting solution to the challenge. "
             "If not provided, the bundled template for the selected language will be used."
         ),
+    )
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Fetch puzzle descriptions again, for example after unlocking part two; keep the existing input.",
     )
 
 
@@ -1013,7 +1081,7 @@ def _execute_solution(command: list[str], inp: Path, env: dict[str, str] | None,
 def _build_solution(
     command: list[str], output: Path, env: dict[str, str] | None, progress: BatchProgress | None, message: str
 ) -> None:
-    """Compile a solution unless its private batch build already exists.
+    """Compile a solution unless its private build already exists.
 
     Args:
         command: The compiler invocation.
@@ -1028,12 +1096,16 @@ def _build_solution(
     """
     if not output.is_file():
         report_execution_stage(progress, message)
-        if _batch_cancel_event is not None:
-            _run_batch_process(command, None, env, capture=False)
-        else:
-            subprocess.run(  # noqa: S603 - Use the local toolchain with an explicit argument list.
-                command, check=True, stdout=sys.stderr, stderr=sys.stderr, env=env
-            )
+        try:
+            if _batch_cancel_event is not None:
+                _run_batch_process(command, None, env, capture=False)
+            else:
+                subprocess.run(  # noqa: S603 - Use the local toolchain with an explicit argument list.
+                    command, check=True, stdout=sys.stderr, stderr=sys.stderr, env=env
+                )
+        except OSError, subprocess.CalledProcessError:
+            output.unlink(missing_ok=True)
+            raise
 
 
 def get_code_output(  # noqa: PLR0913
@@ -1053,7 +1125,7 @@ def get_code_output(  # noqa: PLR0913
         lang: A supported language alias, including an optional C++ standard.
         progress: Optional live batch progress.
         stream_output: Display output directly instead of capturing it.
-        build_dir: Optional private directory for reusing a compiled solution within a batch.
+        build_dir: Optional private directory for reusing a compiled solution within one test run.
 
     Returns:
         The solution output with trailing whitespace removed, or empty bytes when streaming.
@@ -1226,7 +1298,9 @@ def _generate_answer(args: argparse.Namespace, sol_file: Path, day_dir: Path) ->
     if progress is not None:
         progress.start_test(day_dir / "task.in")
 
-    ans_decoded = get_code_output(sol_file, day_dir / "task.in", args.lang, progress).decode("utf-8")
+    ans_decoded = get_code_output(
+        sol_file, day_dir / "task.in", args.lang, progress, build_dir=getattr(args, "build_dir", None)
+    ).decode("utf-8")
     with Path(day_dir / f"task{args.task}.out").open("w", encoding="utf-8", newline="\n") as f:
         f.write(ans_decoded)
         f.write("\n")
@@ -1284,7 +1358,7 @@ def _run_debug_tests(args: argparse.Namespace, sol_file: Path, sample_inputs: li
     for inp in inputs:
         print(font_color_blue(f"\n--- {inp.name} ({inp.parent}) ---"), flush=True)
         try:
-            get_code_output(sol_file, inp, args.lang, stream_output=True)
+            get_code_output(sol_file, inp, args.lang, stream_output=True, build_dir=getattr(args, "build_dir", None))
 
         except (OSError, subprocess.CalledProcessError) as error:
             failed = True
@@ -1352,6 +1426,23 @@ def _validate_test_options(args: argparse.Namespace) -> bool:
 
 
 def test(args: argparse.Namespace) -> str:
+    """Test one solution, reusing a private build for the duration of this run.
+
+    Args:
+        args: The selected challenge, language, and testing options.
+
+    Returns:
+        The test result reported by the single-task runner.
+    """
+    if LANG_EXTENSION.get(args.lang) in {"c", "cpp", "go", "cs"} and getattr(args, "build_dir", None) is None:
+        with TemporaryDirectory(prefix="aoc-test-") as build_dir:
+            local_args = argparse.Namespace(**vars(args))
+            local_args.build_dir = Path(build_dir)
+            return _test_with_build(local_args)
+    return _test_with_build(args)
+
+
+def _test_with_build(args: argparse.Namespace) -> str:
     """Run tests for a specific Advent of Code task and compare outputs.
 
     This function executes a series of input tests against a solution file, comparing the actual

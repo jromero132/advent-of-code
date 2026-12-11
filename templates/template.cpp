@@ -1,4 +1,5 @@
 // Copyright (c) `copyright_year` - Jose A. Romero (jromero132)
+// `cpp_standard`
 
 /*
  * Advent of Code `year` - Day `day`, Task `task`.
