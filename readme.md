@@ -228,8 +228,8 @@ Selecting an older C++ standard requires source code compatible with that standa
 - `test`: Run tests for one Advent of Code challenge.  
   Compare complete sample outputs and, when available, the stored personal answer. Fill each
   `tests/*.out` file with the full expected output, including every line of visual answers.
-  Compiled solutions are built once per run and reused for all inputs; temporary builds are removed
-  afterward.
+  The command reports when compilation starts and finishes. Compiled solutions are built once per
+  run and reused for all inputs; temporary builds are removed afterward.
   _Examples:_
   - `python aoc.py test -d 1`: Test Python task 1 of day 1 of the current year.
   - `python aoc.py test -y 2017 -d 8`: Test an included Python solution (task 1).

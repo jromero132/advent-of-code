@@ -35,6 +35,7 @@ import requests
 from dotenv import load_dotenv
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from multiprocessing.synchronize import Event
 
 DAY_PATH = "year/{year}/day{day:02}"
@@ -1064,8 +1065,17 @@ def _run_batch_process(
         return output or b""
 
 
-def _execute_solution(command: list[str], inp: Path, env: dict[str, str] | None, *, stream_output: bool) -> bytes:
+def _execute_solution(
+    command: list[str],
+    inp: Path,
+    env: dict[str, str] | None,
+    *,
+    stream_output: bool,
+    on_ready: Callable[[], None] | None = None,
+) -> bytes:
     """Run a solution with the selected input and either stream or capture its output."""
+    if on_ready is not None:
+        on_ready()
     with inp.open("rb") as in_file:
         if _batch_cancel_event is not None and not stream_output:
             return _run_batch_process(command, in_file, env, capture=True).rstrip()
@@ -1095,7 +1105,10 @@ def _build_solution(
         subprocess.CalledProcessError: If compilation fails.
     """
     if not output.is_file():
-        report_execution_stage(progress, message)
+        if progress is None:
+            print(f"  {message}...", flush=True)
+        else:
+            report_execution_stage(progress, message)
         try:
             if _batch_cancel_event is not None:
                 _run_batch_process(command, None, env, capture=False)
@@ -1105,7 +1118,15 @@ def _build_solution(
                 )
         except OSError, subprocess.CalledProcessError:
             output.unlink(missing_ok=True)
+            if progress is None:
+                print(font_color_red("  Compilation failed."), flush=True)
+            else:
+                report_execution_stage(progress, "Compilation failed.")
             raise
+        if progress is None:
+            print(font_color_green("  Compilation complete."), flush=True)
+        else:
+            report_execution_stage(progress, "Compilation complete.")
 
 
 def get_code_output(  # noqa: PLR0913
@@ -1116,6 +1137,7 @@ def get_code_output(  # noqa: PLR0913
     *,
     stream_output: bool = False,
     build_dir: Path | None = None,
+    on_ready: Callable[[], None] | None = None,
 ) -> bytes:
     """Build and execute a solution, capturing or streaming its standard output.
 
@@ -1126,6 +1148,7 @@ def get_code_output(  # noqa: PLR0913
         progress: Optional live batch progress.
         stream_output: Display output directly instead of capturing it.
         build_dir: Optional private directory for reusing a compiled solution within one test run.
+        on_ready: Optional callback invoked immediately before executing the solution.
 
     Returns:
         The solution output with trailing whitespace removed, or empty bytes when streaming.
@@ -1148,6 +1171,7 @@ def get_code_output(  # noqa: PLR0913
             inp,
             {**os.environ, "PYTHONIOENCODING": "utf-8"},
             stream_output=stream_output,
+            on_ready=on_ready,
         )
 
     tool = {"c": "gcc", "cpp": "g++", "go": "go", "cs": "dotnet"}[extension]
@@ -1202,7 +1226,7 @@ def get_code_output(  # noqa: PLR0913
 
         _build_solution(build_command, build_output, build_env, progress, f"Compiling {sol_file.name} with {tool}")
         report_execution_stage(progress, f"Running {sol_file.name} [{lang}]")
-        return _execute_solution(command, inp, build_env, stream_output=stream_output)
+        return _execute_solution(command, inp, build_env, stream_output=stream_output, on_ready=on_ready)
 
 
 def _is_correct_solution(
@@ -1229,11 +1253,12 @@ def _is_correct_solution(
         progress.start_test(input_file)
 
     live_prefix = progress is None or progress.verbosity < BATCH_FULL_VERBOSITY
-    if live_prefix:
-        print(f"  - {input_file.name:<8}", end=" ", flush=True)
+    on_ready = (lambda: print(f"  - {input_file.name:<8}", end=" ", flush=True)) if live_prefix else None
 
     try:
-        ans = get_code_output(sol_file, input_file, args.lang, progress, build_dir=getattr(args, "build_dir", None))
+        ans = get_code_output(
+            sol_file, input_file, args.lang, progress, build_dir=getattr(args, "build_dir", None), on_ready=on_ready
+        )
         with output_file.open("rb") as out_file:
             sol = out_file.read().rstrip()
 
