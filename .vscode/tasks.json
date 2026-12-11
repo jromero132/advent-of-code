@@ -34,11 +34,11 @@
             ]
         },
         {
-            "label": "Update AoC stars in readme.md",
+            "label": "Update AoC statistics and languages in readme.md",
             "type": "process",
             "command": "${command:python.interpreterPath}",
             "args": [
-                "${workspaceFolder}${pathSeparator}vscode_tasks${pathSeparator}update_readme_stars.py"
+                "${workspaceFolder}${pathSeparator}vscode_tasks${pathSeparator}update_readme.py"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"

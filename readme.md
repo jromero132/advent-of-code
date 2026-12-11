@@ -28,8 +28,10 @@
 
 ---
 
-This project contains all my solutions <!-- sum of stars 2: begin -->(⭐ 546)<!-- sum of stars 2: end --> for
-[Advent of Code](https://adventofcode.com/) challenges.
+This project contains all my solutions <!-- sum of stars 2: begin -->(⭐ 544)<!-- sum of stars 2: end --> for
+[Advent of Code](https://adventofcode.com/) challenges. All tasks from every year have a Python
+solution, and some also have solutions in other languages. See
+[Solutions in Other Languages](#solutions-in-other-languages) for the full list.
 
 > [!TIP]
 > If you are interested in other repositories containing solutions, you can check this compendium: <https://github.com/jromero132/really-awesome-advent-of-code>.
@@ -69,6 +71,7 @@ test files, and provides solutions for various tasks.
     - [VS Code helpers](#vs-code-helpers)
     - [Code quality](#code-quality)
   - [Solutions](#solutions)
+    - [Solutions in Other Languages](#solutions-in-other-languages)
     - [Directory Structure](#directory-structure)
   - [Contributing](#contributing)
   - [License](#license)
@@ -80,7 +83,7 @@ stars ⭐️ per year. Starting from 2025, it will have `12` challenges per year
 
 The badges below count existing `task1` and `task2` directories, once per task regardless of language.
 They include unfinished placeholders and are not a verified count of stars awarded by Advent of Code.
-Run `python vscode_tasks/update_readme_stars.py` to refresh them.
+Run `python vscode_tasks/update_readme.py` to refresh them and the language table.
 
 <!-- Table summary of years: begin -->
 | Year | Stars | Advent of Code Link |
@@ -318,7 +321,7 @@ Open a solution source file before running a task:
 | --- | --- |
 | Run solution | Display complete sample outputs and compare them with their `.out` files. |
 | Test solution | Validate samples and the stored personal answer; never generate or submit by default. |
-| Update AoC stars in readme.md | Refresh the task-directory badges and table. |
+| Update AoC statistics and languages in readme.md | Refresh the task-directory badges, stats and language table. |
 
 Both runners infer Python, C, C++, C# or Go from the source extension and share the CLI's
 execution and temporary-build cleanup. Failures produce nonzero exit statuses.
@@ -348,7 +351,7 @@ and standalone comments; inline comments should follow the same 100-character li
 python -m pre_commit install
 python -m ruff check aoc.py vscode_tasks year
 python -m ruff format --check aoc.py vscode_tasks year
-python -m pre_commit run --files aoc.py vscode_tasks/run.py vscode_tasks/test.py vscode_tasks/update_readme_stars.py
+python -m pre_commit run --files aoc.py vscode_tasks/run.py vscode_tasks/test.py vscode_tasks/update_readme.py
 ```
 
 The pre-commit Ruff lint hook excludes `year`, so run the direct Ruff check above for solutions.
@@ -357,6 +360,21 @@ The pre-commit Ruff lint hook excludes `year`, so run the direct Ruff check abov
 
 This project includes all my solutions for Advent of Code challenges. You can run the solutions
 directly or use the CLI to test them against provided inputs.
+
+### Solutions in Other Languages
+
+These are additional implementations alongside the Python solutions:
+
+<!-- Additional languages: begin -->
+| Year | Language | Days |
+| --- | --- | --- |
+| [2024](year/2024) | C++ | 01-03 |
+| [2025](year/2025) | C++ | 01-05 |
+<!-- Additional languages: end -->
+
+The table updates automatically when solution files change. `ALL` means every day of that year's
+calendar; days with only one part available are noted. Run `python vscode_tasks/update_readme.py`
+to refresh it locally.
 
 ### Directory Structure
 

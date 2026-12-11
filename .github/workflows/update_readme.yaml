@@ -1,16 +1,16 @@
 ---
-name: Update the readme.md file with the number of stars in AoC challenges
-on:
+name: Update README statistics and language coverage
+"on":
   push:
     paths:
-      - ".github/workflows/update_readme_stars.yaml"
-      - "vscode_tasks/update_readme_stars.py"
+      - ".github/workflows/update_readme.yaml"
+      - "vscode_tasks/update_readme.py"
       - "year/**"
       - "readme.md"
 permissions:
   contents: write
 jobs:
-  update-readme-stars:
+  update-readme:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
@@ -19,12 +19,12 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - name: Execute update_readme_stars.py script
-        run: python vscode_tasks/update_readme_stars.py
+      - name: Refresh README statistics and language coverage
+        run: python vscode_tasks/update_readme.py
       - name: Git commit and push
         run: |
           git config --global user.name 'GitHub Actions'
           git config --global user.email 'actions@github.com'
-          if git commit -am 'Update stars in readme.md file' ; then
+          if git commit -am 'Update README stats and languages'; then
             git push origin HEAD:${{ github.ref }}
           fi
