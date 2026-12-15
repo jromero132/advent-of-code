@@ -9,6 +9,7 @@
  */
 
 #include <bits/stdc++.h>
+#include <cassert>
 
 #define ll long long
 #define endl '\n'
@@ -16,11 +17,10 @@
 using namespace std;
 
 int main() {
-    ios_base::sync_with_stdio(0), cin.tie(0);
+    ios_base::sync_with_stdio(false), cin.tie(nullptr);
 
     ll ans = 0;
-    for (string line ; getline(cin, line) ; ) {
-    }
+    for (string line; getline(cin, line);) {}
     cout << ans << endl;
     return 0;
 }

@@ -69,6 +69,14 @@
             "line_length": 120
         }
     },
+    // C++ settings & extensions
+    "[cpp]": {
+        "editor.defaultFormatter": "ms-vscode.cpptools"
+    },
+    "C_Cpp.default.compilerPath": "clang++",
+    "C_Cpp.default.cppStandard": "c++17",
+    "C_Cpp.codeAnalysis.clangTidy.enabled": true,
+    "C_Cpp.codeAnalysis.runAutomatically": true,
     // Python settings & extensions
     "[python]": {
         "editor.codeActionsOnSave": {

@@ -63,6 +63,20 @@ repos:
         exclude: '^templates/template\.py$|^year/'
       - id: ruff-format
 
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v23.1.5
+    hooks:
+      - id: clang-format
+        files: '\.(cpp|h|hpp)$'
+
+  - repo: local
+    hooks:
+      - id: clang-tidy
+        name: clang-tidy
+        entry: clang-tidy --extra-arg=-std=c++17
+        language: system
+        files: '\.cpp$'
+
   - repo: https://github.com/adrienverge/yamllint.git
     rev: v1.38.0
     hooks:

@@ -369,6 +369,35 @@ python -m pre_commit run --files aoc.py vscode_tasks/run.py vscode_tasks/test.py
 
 The pre-commit Ruff lint hook excludes `year`, so run the direct Ruff check above for solutions.
 
+C++ uses a contest-inspired project style, not an official ICPC style: four-space indentation,
+120-column lines, `CamelCase` types, and `lower_case` functions, methods, variables and parameters.
+Short names, numeric literals and non-static helper functions are allowed. The solutions and
+template use GCC's non-standard `bits/stdc++.h` and include `<cassert>` explicitly. They require
+a compatible GCC/libstdc++ setup; this header is not available in all C++ toolchains.
+C++ formatting uses `.clang-format`; the pre-commit hook formats matching staged C++ files.
+Review and re-stage its changes. The clang-tidy hook checks staged `.cpp` files with
+`.clang-tidy` and C++17. It checks for bugs, performance issues, security problems, modernization,
+readability and naming, among other issues; enabled warnings fail the hook. Some checks are
+excluded because they conflict with the repository's C++ style. These checks overlap with Ruff but
+are not identical.
+The hook requires `clang-tidy` on `PATH` and compatible C++ headers. On MSYS2 UCRT64, install it with
+`pacman -S mingw-w64-ucrt-x86_64-clang-tools-extra`. The formatter hook installs its own formatter.
+
+In VS Code, the C++ extension uses `clang++` for IntelliSense and runs clang-tidy when a C++ file
+is opened or saved. The CLI's C++ tests still use G++. If VS Code selects an incompatible bundled
+clang-tidy, set `C_Cpp.codeAnalysis.clangTidy.path` to your installed executable in your **user**
+settings; paths differ between machines.
+
+```powershell
+clang-tidy .\year\2026\day01\task1\main.cpp -- -std=c++17
+python -m pre_commit run clang-format --files year\2026\day01\task1\main.cpp
+python -m pre_commit run clang-tidy --files year\2026\day01\task1\main.cpp
+```
+
+The hooks check staged matching files on commit; `--files` checks the named files and
+`--all-files` checks all tracked matching files. The C++17 setting is for these checks, not a
+restriction on the standards supported by `aoc.py`.
+
 ## Solutions
 
 This project includes all my solutions for Advent of Code challenges. You can run the solutions
