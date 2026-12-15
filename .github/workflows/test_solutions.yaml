@@ -44,7 +44,7 @@ jobs:
           combinations = set()
           for source in Path("year").rglob("main.*"):
               match = re.fullmatch(
-                  r"(\d{4})/day\d{2}/task[12]/main\.(py|cpp|c|cs|go)",
+                  r"(\d{4})/day\d{2}/task[12]/main\.(.+)",
                   source.relative_to("year").as_posix(),
               )
               if not source.is_file() or match is None:
