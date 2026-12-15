@@ -1,0 +1,115 @@
+---
+name: Test solutions
+"on":
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discover:
+    name: Discover solutions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.discover.outputs.matrix }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Setup Python 3.14
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - name: Discover year and language combinations
+        id: discover
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          languages = {"py": "py", "cpp": "cpp17"}
+          combinations = set()
+          for source in Path("year").rglob("main.*"):
+              match = re.fullmatch(
+                  r"(\d{4})/day\d{2}/task[12]/main\.(py|cpp|c|cs|go)",
+                  source.relative_to("year").as_posix(),
+              )
+              if not source.is_file() or match is None:
+                  continue
+              year, extension = match.groups()
+              if extension not in languages:
+                  raise SystemExit(
+                      f"Add a CI toolchain for {source} before merging."
+                  )
+              combinations.add((int(year), languages[extension]))
+          if not combinations:
+              raise SystemExit("No solutions found.")
+          matrix = {"include": [
+              {"year": year, "language": language}
+              for year, language in sorted(combinations)
+          ]}
+          with open(
+              os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8"
+          ) as output:
+              output.write(f"matrix={json.dumps(matrix)}\n")
+          PY
+
+  solutions:
+    name: Solutions (${{ matrix.year }}, ${{ matrix.language }})
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Setup Python 3.14
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Verify C++ compiler
+        if: matrix.language == 'cpp17'
+        run: g++ --version
+      - name: Run all samples and stored answers
+        run: >-
+          python aoc.py testall
+          -y ${{ matrix.year }} -l ${{ matrix.language }} -j 4 -v
+
+  solution-tests:
+    name: Solution tests
+    if: always()
+    needs: [discover, solutions]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every test job to succeed
+        env:
+          DISCOVERY_RESULT: ${{ needs.discover.result }}
+          TEST_RESULT: ${{ needs.solutions.result }}
+        run: |
+          if [ "$DISCOVERY_RESULT" != "success" ] ||
+             [ "$TEST_RESULT" != "success" ]; then
+            echo "::error::Solution discovery or tests did not succeed."
+            exit 1
+          fi
