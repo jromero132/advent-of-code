@@ -176,7 +176,9 @@ Run CLI commands from the repository root with the virtual environment active. U
 
 ### Commands
 
-Supported language options (`-l` / `--language`):
+#### Languages
+
+Supported values for `-l`, `--lang` and `--language`:
 
 | Language | Options | Required toolchain |
 | --- | --- | --- |
@@ -198,131 +200,219 @@ The comment does not select or enforce the compiler standard; pass the language 
 Compiled solutions use temporary build directories, removed after execution.
 Selecting an older C++ standard requires source code compatible with that standard.
 
-- `create`: Create one or more Advent of Code days in order. Duplicate days are skipped;
-  creation stops if a day fails. Existing descriptions and input are reused; missing files are
-  downloaded. If part 2's description is missing and a part 1 solution file exists, it checks
-  the website for part 2; even an unchanged starter file counts, so it may check again on later
-  runs. Use `--refresh` to download existing descriptions again. Input, solutions, tests and
-  answers are preserved. Website requests within a CLI process are spaced at least one second
-  apart, including description, input, and final-star requests.
-  For a final-star button, creation automatically presses it and saves its response as
-  `task2/completion.md`, without solution, test, or answer files. Existing completion files
-  are preserved without pressing the button again.
-  _Examples:_
-  - `python aoc.py create -d 1`: It creates the Python solution for day 1 of the current year.
-  - `python aoc.py create -y 2021 -d 13`: It creates the Python solution for day 13 of year 2021.
-  - `python aoc.py create -y 2022 -d 19 20 21 22 23 24`: Create six days with one command.
-  - `python aoc.py create -y 2021 -d 13 -l cpp`: It creates the C++ solution for day 13 of year 2021.
-  - `python aoc.py create -y 2026 -d 1 -l cpp17`: Create C++ solution files for day 1 of 2026.
-  - `python aoc.py create -y 2021 -d 13 --refresh`: Refresh descriptions and create any newly unlocked part.
-  - `python aoc.py create -d 1 -l go`: It creates a Go solution.
-  - `python aoc.py create -d 1 -l cs`: It creates a C# solution.
+#### Shared options
 
-- `completion`: Save the final-star completion message for an already completed event.
-  This replays its final-star button; it does not earn a new star or overwrite an existing
-  completion file.
-  _Examples:_
-  - `python aoc.py completion -y 2023 -d 25`
-  - `python aoc.py completion -y 2025 -d 12`
+Place options after the command name. Not every command supports every option; the table below
+shows where they apply and how their defaults differ.
 
-- `test`: Run tests for one Advent of Code challenge.  
-  Compare complete sample outputs and, when available, the stored personal answer. Fill each
-  `tests/*.out` file with the full expected output, including every line of visual answers.
-  The command reports when compilation starts and finishes. Compiled solutions are built once per
-  run and reused for all inputs; temporary builds are removed afterward.
-  _Examples:_
-  - `python aoc.py test -d 1`: Test Python task 1 of day 1 of the current year.
-  - `python aoc.py test -y 2017 -d 8`: Test an included Python solution (task 1).
-  - `python aoc.py test -y 2017 -d 8 -t 2`: Test the included task 2 solution.
-  - `python aoc.py test -y 2025 -d 1 -t 2 -l cpp`: Test an included C++ solution with G++.
-  - `python aoc.py test -y 2017 -d 8 -c`: Continue checking samples after a mismatch.
-  - `python aoc.py test -d 6 -t 1 --debug`: Stream debug prints for every sample and `task.in`.
-  - `python aoc.py test -d 1 --answer`: Save the generated answer and copy it to the clipboard.
-  - `python aoc.py test -d 1 --submit`: Generate and submit the answer if samples do not fail.
-  - `python aoc.py test -y 2024 -d 25 -t 2 --submit`: Press the final-star button and save its
-    response as `task2/completion.md`.
-  - `python aoc.py test -d 1 -l c`: It compiles and tests the C solution.
-  - `python aoc.py test -d 1 -l cpp20`: It compiles and tests `main.cpp` using C++20.
-  - `python aoc.py test -y 2026 -d 1 -l cpp17`: Compile and test part 1 using C++17.
-  - `python aoc.py test -d 1 -l go`: It builds and tests the Go solution.
-  - `python aoc.py test -d 1 -l cs`: It builds and tests the C# solution.
+| Option | Commands | Meaning and default |
+| --- | --- | --- |
+| `-h`, `--help` | All | Show help and exit. |
+| `-y YEAR`, `--year YEAR` | `create`, `test`, `maketests` | Select the event year; defaults to the current UTC year. |
+| `-y YEAR`, `--year YEAR` | `completion` | Select the completed event year; required. |
+| `-y YEAR`, `--year YEAR` | `testall` | Filter by one year; omitted means all years. |
+| `-d DAY`, `--day DAY` | `test`, `completion`, `maketests` | Select one day; required. |
+| `-d DAY [DAY ...]`, `--day DAY [DAY ...]` | `create` | Select one or more days; required and repeatable. |
+| `-d DAY`, `--day DAY` | `testall` | Filter by one day number; omitted means all days. |
+| `-l LANG`, `--lang LANG`, `--language LANG` | `create`, `test` | Select a language from the table above; defaults to `py`. |
+| `-l LANG`, `--lang LANG`, `--language LANG` | `testall` | Select a language, or `all` (the default). |
 
-  C, Go and C# examples require creating and implementing those solutions first.
-  `--submit` implies answer generation; a rejected submission exits with a failure status.
-  When Advent of Code provides a final-star button, part 2 instead submits its hidden form
-  (`level=2`, `answer=0`) without running a solution. It detects the button from the page, so it
-  works regardless of the event's final day, and does not overwrite an existing completion file.
-  A single-line answer with leading whitespace requires confirmation before submission; without
-  confirmation, it is not submitted. The generated answer is still saved and copied.
-  Missing sample files are reported, but an explicitly requested `--answer` or `--submit`
-  can still run the personal input. Review the solution before submitting.
-  Debug mode runs all inputs even if one fails and displays stdout and stderr without comparing
-  outputs. It does not need expected `.out` files and cannot save or submit an answer. Missing
-  `task.in` or a failed execution gives a nonzero exit status; missing samples are reported.
+**`-t` is command-specific:** it selects a template for `create`, but a task/part number for
+`test`, `testall` and `maketests`. See each command's options below.
 
-- `testall`: Run all matching solutions and print a summary. It never generates or submits answers.
-  - `python aoc.py testall`: Run every solution in every available language.
-  - `python aoc.py testall -t 1`: Run only task 1 across all years.
-  - `python aoc.py testall -t 2`: Run only task 2 across all years.
-  - `python aoc.py testall -y 2025`: Run all tasks from 2025.
-  - `python aoc.py testall -y 2025 -t 1`: Run only task 1 from 2025.
-  - `python aoc.py testall -y 2025 -d 1 -l py`: Run only Python solutions for day 1 of 2025.
-  - `python aoc.py testall -l cpp20`: Run all C++ solutions using C++20.
-  - `python aoc.py testall -l cpp17`: Run all C++ solutions using C++17.
-  - `python aoc.py testall -j 1`: Run solutions sequentially.
-  - `python aoc.py testall -j 4`: Run up to four solutions concurrently in separate processes.
-  - `python aoc.py testall -v`: Show one `yXXXX/dX/tX -> RESULT [language]` line per solution and totals.
-  - `python aoc.py testall -vv`: Show full test and compiler output, with result lines and totals.
+#### `create`
 
-  Solutions run with up to two workers by default. `--jobs` is capped by the number of matching solutions and
-  available CPUs (and by the Windows process limit). Compiled solutions are built once per batch
-  run and reused for all their input cases; their temporary build files are removed afterward.
-  With multiple workers, output is grouped and displayed in solution order, including at `-vv`.
-  A slow solution can delay the display of later results without delaying their execution.
-  Pressing Ctrl+C cancels queued parallel work and stops running solutions.
-  In a sequential interactive run, the default shows two replace-in-place progress lines: the current
-  solution and its position in the batch, then the current input test and its position within that solution.
-  The input count includes `task.in` when a stored answer is available for comparison.
-  With `-v`, sequential solution headers and results are permanent, with one temporary input-progress line.
-  With `-vv`, input names and compilation/execution stages are printed immediately in sequential runs.
-  Temporary progress is disabled when output is redirected; summaries include the total elapsed time.
-  By default, only totals and failed or incomplete solutions remain after execution. Failed source, input, and
-  expected-output paths are shown at every verbosity level; missing tests or answer paths are also reported.
-  Use `-vv` to see runtime and compiler diagnostics in full, including for successful solutions.
-  The batch continues after failures. `OK` means all sample tests and the stored puzzle answer passed.
-  `FAIL` means an output mismatch, `ERROR` means execution, compilation, or required files/tools failed,
-  and `INCOMPLETE` means sample tests or a nonempty stored answer were missing.
-  The command exits with a nonzero status if any result is not `OK`, or if no solutions match.
-  All-language runs require all corresponding toolchains. C++ files run once, not once per standard.
+Create one or more days in the requested language, downloading missing descriptions and input.
+Uses the shared year, day and language options above.
 
-  A small example using included Python solutions:
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `-t PATH`, `--template PATH` | Use a custom starter file for new solutions. | Bundled template for the selected language. |
+| `--refresh` | Download existing puzzle descriptions again. | Reuse existing descriptions. |
 
-  ```bash
-  python aoc.py testall -y 2017 -d 8 -l py
-  ```
+**Examples**
 
-  Its summary is:
+```powershell
+# Create Python files for day 1 of the current year.
+python aoc.py create -d 1
 
-  ```text
-  Batch summary:
-  OK: 2 | FAIL: 0 | ERROR: 0 | INCOMPLETE: 0
-  Elapsed time: ...s
-  ```
+# Create several days using C++17 and a custom starter.
+python aoc.py create -y 2026 -d 1 2 3 -l cpp17 -t .\templates\template.cpp
 
-  The year filter accepts one year per invocation. To run selected years in PowerShell:
+# Refresh descriptions after unlocking part 2.
+python aoc.py create -y 2026 -d 1 --refresh
+```
 
-  ```powershell
-  foreach ($year in 2015, 2016) {
-      python aoc.py testall -y $year -l py
-      if ($LASTEXITCODE -ne 0) { break }
-  }
-  ```
+**Important behavior:** Days are processed in order, duplicate days are skipped, and creation
+stops if a day fails. Existing input, solutions, tests and answers are preserved, including
+with `--refresh`. If part 2's description is missing and a part 1 solution file exists, the
+command checks the website again; even an unchanged starter counts as a solution file.
+Website requests within one CLI process are spaced at least one second apart.
 
-- `maketests`: Create test files for one Advent of Code challenge.  
-  This barely creates empty files, so, pretty much not used ;)  
-  _Examples:_
-  - `python aoc.py maketests -n 2 -d 1 -t 1`: It creates 2 tests for task 1 of day 1 of the current year.
-  - `python aoc.py maketests -n 2 -y 2021 -d 13 -t 1`: It creates 2 tests for task 1 of day 13 of year 2021.
+When a final-star button is available, creation automatically presses it and saves the response
+as `task2/completion.md`, without creating solution, test or answer files for that part.
+An existing completion file is preserved without pressing the button again.
+
+#### `completion`
+
+Save the final-star message for an already completed event. Both shared selectors are required:
+
+| Option | Meaning |
+| --- | --- |
+| `-y YEAR`, `--year YEAR` | Year of the completed event. |
+| `-d DAY`, `--day DAY` | Final day of that event. |
+
+**Example**
+
+```powershell
+python aoc.py completion -y 2025 -d 12
+```
+
+**Important behavior:** This replays the event's final-star button; it does not earn a new star
+or overwrite an existing completion file.
+
+#### `test`
+
+Test one solution against its samples and, when available, the stored personal answer.
+Uses the shared year, day and language options above.
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `-t TASK`, `--task TASK` | Select the task/part number (`1` or `2`). | `1` |
+| `-c`, `--continue-on-failure` | Continue checking samples after a mismatch. | Stop at the first mismatch. |
+| `--debug` | Stream stdout/stderr for all samples and `task.in`, without comparing outputs. | Compare outputs normally. |
+| `-a`, `--answer` | Generate an answer from `task.in`, save it and copy it to the clipboard. | Do not generate an answer. |
+| `-s`, `--submit` | Generate and submit the answer; implies `--answer`. | Do not submit. |
+
+**Examples**
+
+```powershell
+# Check an included Python solution, continuing through sample mismatches.
+python aoc.py test -y 2017 -d 8 -t 2 -c
+
+# Compile and test a C++17 solution.
+python aoc.py test -y 2026 -d 1 -l cpp17
+
+# Inspect debug prints without checking or saving answers.
+python aoc.py test -y 2026 -d 1 --debug
+
+# Generate and save an answer without submitting it.
+python aoc.py test -y 2026 -d 1 --answer
+
+# Submit only when you intend to send an answer to Advent of Code.
+python aoc.py test -y 2026 -d 1 --submit
+```
+
+**Important behavior:** Fill each `tests/*.out` file with the full expected output, including
+every line of visual answers. Compiled solutions are built once per run and reused for all
+inputs; compilation progress is reported and temporary builds are removed afterward.
+The selected language's solution must already exist and be implemented.
+
+`--answer` and `--submit` run after samples pass. Missing samples are reported but do not prevent
+explicit answer generation or submission. Generated answers are saved and copied; review the
+solution before submitting. A rejected submission exits with a failure status. A single-line
+answer with leading whitespace requires confirmation before submission; without confirmation,
+it is not submitted, but the generated answer is still saved and copied.
+
+For part 2 with a final-star button, `--submit` submits its hidden form (`level=2`, `answer=0`)
+without running a solution, regardless of the event's final day. The response is saved as
+`task2/completion.md`; an existing completion file is not overwritten.
+
+`--debug` cannot be combined with `--answer` or `--submit`. It runs all inputs even if one
+fails, does not need expected `.out` files, and never saves or submits an answer. Missing
+`task.in` or a failed execution gives a nonzero exit status; missing samples are reported.
+
+#### `testall`
+
+Run all matching solutions and report a summary, continuing after failures. It never generates
+or submits answers. The shared year, day and language options are optional filters here:
+omitting them selects all years, days and languages, not the current year or Python alone.
+
+| Option | Meaning | Default |
+| --- | --- | --- |
+| `-t TASK`, `--task TASK` | Filter by task/part number (`1` or `2`). | Both parts. |
+| `-j N`, `--jobs N` | Run up to `N` solutions concurrently; use `1` for sequential execution. Must be positive. | `2` |
+| `-v`, `--verbose` | Show one result line per solution plus totals. | Totals and failures only. |
+| `-vv` | Repeat `-v` to show full test, runtime and compiler output. | Full output is hidden. |
+
+**Examples**
+
+```powershell
+# Run every available solution and test case.
+python aoc.py testall
+
+# Check both Python parts of one included day, sequentially.
+python aoc.py testall -y 2017 -d 8 -l py -j 1 -v
+
+# Check only part 2 of one year using up to four workers.
+python aoc.py testall -y 2025 -t 2 -j 4 -v
+
+# Check all C++ solutions using C++17, with full diagnostics.
+python aoc.py testall -l cpp17 -vv
+```
+
+For the included 2017 day 8 Python example, the summary is:
+
+```text
+Batch summary:
+OK: 2 | FAIL: 0 | ERROR: 0 | INCOMPLETE: 0
+Elapsed time: ...s
+```
+
+**Results and exit status**
+
+| Result | Meaning |
+| --- | --- |
+| `OK` | All sample tests and the stored personal answer passed. |
+| `FAIL` | An output did not match its expected answer. |
+| `ERROR` | Execution or compilation failed, or required files/tools were unavailable. |
+| `INCOMPLETE` | Samples or a nonempty stored answer were missing. |
+
+The command exits with a nonzero status if any solution is not `OK`, or no solutions match.
+Failed source, input and expected-output paths are shown at every verbosity level; missing
+test or answer paths are also reported. Use `-vv` for full runtime and compiler diagnostics.
+
+**Execution and progress:** Worker count is capped by matching solutions and available CPUs,
+and by the Windows process limit. Compiled solutions are built once and reused for all input
+cases; temporary build files are removed afterward. All-language runs require all corresponding
+toolchains. C++ files run once in compiler-default mode, not once per standard.
+
+With multiple workers, output is grouped in solution order, even at `-vv`: a slow solution can
+delay the display of later results without delaying their execution. In a sequential interactive
+run, the default shows temporary solution and input progress lines. With `-v`, solution headers
+and results remain visible; `-vv` also prints input names and execution stages immediately.
+Input counts include `task.in` when a stored answer is available. Temporary progress is disabled
+when output is redirected, and summaries include elapsed time. Ctrl+C cancels queued work and
+stops running solutions.
+
+The year filter accepts one year per invocation. To run selected years in PowerShell:
+
+```powershell
+foreach ($year in 2015, 2016) {
+    python aoc.py testall -y $year -l py
+    if ($LASTEXITCODE -ne 0) { break }
+}
+```
+
+#### `maketests`
+
+Create empty input/output test-file pairs for one task. Uses the shared year and day options;
+the day, task and number of pairs are required.
+
+| Option | Meaning |
+| --- | --- |
+| `-t TASK`, `--task TASK` | Select the task/part number (`1` or `2`). |
+| `-n N`, `--number N` | Ensure pairs numbered `1` through `N` exist, using names such as `01.in`/`01.out`. |
+
+**Example**
+
+```powershell
+python aoc.py maketests -y 2026 -d 1 -t 2 -n 3
+```
+
+**Important behavior:** Existing files are preserved. This command only creates empty missing
+files; fill in their input and expected output before running tests. `-n` is the desired
+number of numbered pairs, not the number of additional pairs.
 
 ### VS Code helpers
 
@@ -398,6 +488,31 @@ The hooks check staged matching files on commit; `--files` checks the named file
 `--all-files` checks all tracked matching files. The C++17 setting is for these checks, not a
 restriction on the standards supported by `aoc.py`.
 
+### Pull requests and continuous integration
+
+GitHub Actions runs all solution tests on pull requests targeting `master` and on pushes to
+`master`. Jobs are discovered automatically by year and language, using Python 3.14 and G++ with
+C++17 on Ubuntu. Each solution runs its samples and checks its stored personal answer. Missing
+samples, answers or inputs fail the check; CI never downloads inputs or submits answers and needs
+no Advent of Code session cookie. New solution languages require adding their CI toolchains.
+Jobs have a 60-minute timeout, and newer commits cancel older runs for the same pull request.
+
+The README workflow is now read-only: it checks the generated statistics and language coverage
+instead of pushing directly to a branch. Before committing new solutions, refresh and commit
+the README when it changes:
+
+```powershell
+python .\vscode_tasks\update_readme.py
+```
+
+In the repository's **Settings > Rules > Rulesets**, create an active branch ruleset targeting
+the default branch (`master`). Require pull requests with zero required approvals for solo work,
+require the **Solution tests** and **README freshness** status checks, and require branches to
+be up to date before merging. Block force pushes and branch deletion. Leave the bypass list
+empty so the rules apply to administrators too. These GitHub settings are not enabled by
+committing workflow files; a repository administrator must configure them separately.
+If the checks are not listed yet, run the workflows once after pushing these files.
+
 ## Solutions
 
 This project includes all my solutions for Advent of Code challenges. You can run the solutions
@@ -415,9 +530,8 @@ These are additional implementations alongside the Python solutions:
 | [2026](year/2026) | C++ | 01-02 |
 <!-- Additional languages: end -->
 
-The table updates automatically when solution files change. `ALL` means every day of that year's
-calendar; days with only one part available are noted. Run `python vscode_tasks/update_readme.py`
-to refresh it locally.
+Run `python vscode_tasks/update_readme.py` to refresh this table; CI checks it is current.
+`ALL` means every day of that year's calendar; days with only one part available are noted.
 
 ### Directory Structure
 
