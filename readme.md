@@ -1,4 +1,4 @@
-# 🎄 Advent of Code Solutions <!-- sum of stars 1: begin -->(⭐ 546)<!-- sum of stars 1: end --> and CLI 🎄
+# 🎄 Advent of Code Solutions <!-- sum of stars 1: begin -->(⭐ 548)<!-- sum of stars 1: end --> and CLI 🎄
 
 <a id="advent-of-code-solutions"></a>
 
@@ -23,12 +23,12 @@
 [![AoC 2023](https://img.shields.io/badge/2023-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2023)
 [![AoC 2024](https://img.shields.io/badge/2024-⭐%2050-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2024)
 [![AoC 2025](https://img.shields.io/badge/2025-⭐%2024-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2025)
-[![AoC 2026](https://img.shields.io/badge/2026-⭐%2022-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2026)  
+[![AoC 2026](https://img.shields.io/badge/2026-⭐%2024-gray?logo=adventofcode&labelColor=8a2be2)](https://adventofcode.com/2026)  
 <!-- Badges of stars: end -->
 
 ---
 
-This project contains all my solutions <!-- sum of stars 2: begin -->(⭐ 546)<!-- sum of stars 2: end --> for
+This project contains all my solutions <!-- sum of stars 2: begin -->(⭐ 548)<!-- sum of stars 2: end --> for
 [Advent of Code](https://adventofcode.com/) challenges. All tasks from every year have a Python
 solution, and some also have solutions in other languages. See
 [Solutions in Other Languages](#solutions-in-other-languages) for the full list.
@@ -99,7 +99,7 @@ Run `python vscode_tasks/update_readme.py` to refresh them and the language tabl
 | [2023](year/2023) | ⭐️50  | https://adventofcode.com/2023 |
 | [2024](year/2024) | ⭐️50  | https://adventofcode.com/2024 |
 | [2025](year/2025) | ⭐️24  | https://adventofcode.com/2025 |
-| [2026](year/2026) | ⭐️22  | https://adventofcode.com/2026 |
+| [2026](year/2026) | ⭐️24  | https://adventofcode.com/2026 |
 <!-- Table summary of years: end -->
 
 ## Features
@@ -412,7 +412,7 @@ These are additional implementations alongside the Python solutions:
 | --- | --- | --- |
 | [2024](year/2024) | C++ | 01-03 |
 | [2025](year/2025) | C++ | 01-05 |
-| [2026](year/2026) | C++ | 01 |
+| [2026](year/2026) | C++ | 01-02 |
 <!-- Additional languages: end -->
 
 The table updates automatically when solution files change. `ALL` means every day of that year's
