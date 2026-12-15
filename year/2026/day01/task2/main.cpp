@@ -16,10 +16,10 @@
 using namespace std;
 
 int main() {
-    ios_base::sync_with_stdio(0), cin.tie(0);
+    ios_base::sync_with_stdio(false), cin.tie(nullptr);
 
     map<int, int> freq;
-    for (int num ; cin >> num ; ) {
+    for (int num; cin >> num;) {
         freq[num]++;
     }
 
@@ -28,7 +28,7 @@ int main() {
 
     // Sort the vector by frequency in ascending order
     sort(freq_vec.begin(), freq_vec.end(), [](const pair<int, int>& a, const pair<int, int>& b) {
-        return b.second > a.second; // sort by frequency ascending
+        return b.second > a.second;  // sort by frequency ascending
     });
 
     // Calculate the product of the three most frequent numbers

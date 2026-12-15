@@ -14,9 +14,8 @@
 
 using namespace std;
 
-int main()
-{
-    ios_base::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+int main() try {
+    ios_base::sync_with_stdio(false), cin.tie(nullptr);
     regex multiplication(R"(mul\((\d{1,3}),(\d{1,3})\))");
     int ans = 0;
     string line;
@@ -30,4 +29,7 @@ int main()
     }
     cout << ans << endl;
     return 0;
+} catch (const exception& error) {
+    cerr << error.what() << endl;
+    return 1;
 }

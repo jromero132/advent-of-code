@@ -14,9 +14,8 @@
 
 using namespace std;
 
-int main()
-{
-    ios_base::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+int main() try {
+    ios_base::sync_with_stdio(false), cin.tie(nullptr);
     regex multiplication(R"(mul\((\d{1,3}),(\d{1,3})\)|do\(\)|don't\(\))");
     int ans = 0;
     bool enabled = true;
@@ -27,11 +26,9 @@ int main()
         while (regex_search(start, line.cend(), m, multiplication)) {
             if (m[0].str() == "do()") {
                 enabled = true;
-            }
-            else if (m[0].str() == "don't()") {
+            } else if (m[0].str() == "don't()") {
                 enabled = false;
-            }
-            else if (enabled) {
+            } else if (enabled) {
                 ans += stoi(m[1].str()) * stoi(m[2].str());
             }
             start = m.suffix().first;
@@ -39,4 +36,7 @@ int main()
     }
     cout << ans << endl;
     return 0;
+} catch (const exception& error) {
+    cerr << error.what() << endl;
+    return 1;
 }

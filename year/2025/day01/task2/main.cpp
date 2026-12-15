@@ -15,18 +15,21 @@
 using namespace std;
 
 int main() {
-    ios_base::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    ios_base::sync_with_stdio(false), cin.tie(nullptr);
 
-    int ans = 0, dial = 50;
+    int ans = 0;
+    int dial = 50;
     string line;
     while (getline(cin, line)) {
         int num = stoi(line.substr(1));
 
         if (line[0] == 'L') {
-            ans += abs(dial - num) / 100 + (dial != 0 && dial <= num);
-            dial = ((dial - num) % 100 + 100) % 100;  // Ensure the final number is positive
-        }
-        else {
+            ans += abs(dial - num) / 100;
+            if (dial != 0 && dial <= num) {
+                ++ans;
+            }
+            dial = (((dial - num) % 100) + 100) % 100;  // Ensure the final number is positive
+        } else {
             ans += (dial + num) / 100;
             dial = (dial + num + 100) % 100;
         }

@@ -15,14 +15,17 @@
 using namespace std;
 
 int main() {
-    ios_base::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    ios_base::sync_with_stdio(false), cin.tie(nullptr);
 
-    int ans = 0, dial = 50;
+    int ans = 0;
+    int dial = 50;
     string line;
     while (getline(cin, line)) {
         dial += (line[0] == 'L' ? -1 : 1) * stoi(line.substr(1));
         dial %= 100;
-        ans += dial == 0;
+        if (dial == 0) {
+            ++ans;
+        }
     }
     cout << ans << endl;
     return 0;

@@ -14,13 +14,14 @@
 
 using namespace std;
 
-bool is_safe_report(vector<int> &nums, int pos)
-{
-    int last = pos == 0;
-    bool cond1 = true, cond2 = true;
+bool is_safe_report(vector<int>& nums, int pos) {
+    int last = pos == 0 ? 1 : 0;
+    bool cond1 = true;
+    bool cond2 = true;
     for (int i = last + 1; i < nums.size(); ++i) {
-        if (pos == i)
+        if (pos == i) {
             continue;
+        }
 
         cond1 &= 1 <= nums[i] - nums[last] && nums[i] - nums[last] <= 3;
         cond2 &= -3 <= nums[i] - nums[last] && nums[i] - nums[last] <= -1;
@@ -29,9 +30,8 @@ bool is_safe_report(vector<int> &nums, int pos)
     return cond1 || cond2;
 }
 
-int main()
-{
-    ios_base::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+int main() {
+    ios_base::sync_with_stdio(false), cin.tie(nullptr);
     string line;
     int ans = 0;
     while (getline(cin, line)) {

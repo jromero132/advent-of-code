@@ -16,15 +16,15 @@
 using namespace std;
 
 int main() {
-    ios_base::sync_with_stdio(0), cin.tie(0), cout.tie(0);
+    ios_base::sync_with_stdio(false), cin.tie(nullptr);
 
-    const int N_TURNS = 12;
+    const int n_turns = 12;
     ll ans = 0;
     string line;
     while (getline(cin, line)) {
         vector<string::iterator> digits;
         auto it = line.begin();
-        for (int i = N_TURNS - 1 ; i >= 0 ; --i) {
+        for (int i = n_turns - 1; i >= 0; --i) {
             digits.push_back(max_element(it, line.end() - i));
             it = digits.back() + 1;
         }
